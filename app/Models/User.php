@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $user_card_id
  * @property string $name
- * @property string $phone
+ * @property string|null $phone
  * @property string|null $email
  * @property Carbon|null $email_verified_at
  * @property string $password
