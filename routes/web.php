@@ -1,16 +1,17 @@
 <?php
 
+use App\Http\Controllers\IndexController;
 use App\Http\Controllers\PasswordChangeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
-Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', fn (Request $request) => to_route($request->user()->role->homeRouteName()))->name('dashboard');
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/', IndexController::class)->name('home');
+
     Route::get('password/change', [PasswordChangeController::class, 'edit'])->name('password.change.edit');
     Route::put('password/change', [PasswordChangeController::class, 'update'])->name('password.change.update');
 
