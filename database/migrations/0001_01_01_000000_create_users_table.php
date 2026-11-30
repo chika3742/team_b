@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('user_card_id')->unique();
             $table->string('name');
-            $table->string('phone');
+            $table->string('phone')->nullable();
             $table->string('email')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
