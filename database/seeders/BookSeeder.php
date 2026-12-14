@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\BookItemStatus;
 use App\Enums\MaterialType;
 use App\Models\Book;
 use App\Models\BookItem;
@@ -60,7 +59,6 @@ class BookSeeder extends Seeder
                     'owner_facility_id' => $facility->id,
                     'current_facility_id' => $facility->id,
                     'item_no' => sprintf('%08d', ++$itemCount),
-                    'status' => BookItemStatus::Available,
                 ]);
             }
         }

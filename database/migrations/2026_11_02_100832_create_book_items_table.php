@@ -17,7 +17,6 @@ return new class extends Migration
             $table->foreignId('owner_facility_id')->constrained('facilities');
             $table->foreignId('current_facility_id')->constrained('facilities');
             $table->string('item_no')->unique();
-            $table->string('status');
             $table->timestamps();
         });
     }
