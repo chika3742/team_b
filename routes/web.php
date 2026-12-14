@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BooksController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\PasswordChangeController;
 use Illuminate\Http\Request;
@@ -11,6 +12,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/', IndexController::class)->name('home');
+    Route::get('/books', [BooksController::class, 'index'])->name('books.index');
+    Route::get('/books/{book}', [BooksController::class, 'show'])->name('books.show');
 
     Route::get('password/change', [PasswordChangeController::class, 'edit'])->name('password.change.edit');
     Route::put('password/change', [PasswordChangeController::class, 'update'])->name('password.change.update');

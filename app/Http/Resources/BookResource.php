@@ -26,6 +26,12 @@ class BookResource extends JsonResource
             'author' => $this->author,
             'publisher' => $this->publisher,
             'isbn' => $this->isbn,
+            'category' => new CategoryResource($this->whenLoaded('category')),
+            'available_count' => $this->whenHas('available_count'),
+            'waiting_count' => $this->whenCounted('waitingReservations'),
+            'availability' => $this->whenLoaded('items', fn () => AvailabilityResource::collection(
+                $this->items->groupBy('current_facility_id')->values(),
+            )),
         ];
     }
 }

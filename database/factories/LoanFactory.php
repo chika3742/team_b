@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Enums\BookItemStatus;
 use App\Models\BookItem;
 use App\Models\Loan;
 use App\Models\User;
@@ -22,7 +21,7 @@ class LoanFactory extends Factory
     public function definition(): array
     {
         return [
-            'book_item_id' => BookItem::factory()->state(['status' => BookItemStatus::OnLoan]),
+            'book_item_id' => BookItem::factory(),
             'user_id' => User::factory(),
             'loan_date' => fake()->dateTimeBetween('-13 days'),
             'due_date' => fn (array $attributes) => Carbon::parse($attributes['loan_date'])->addDays(14),
@@ -36,7 +35,6 @@ class LoanFactory extends Factory
     public function returned(): static
     {
         return $this->state(fn () => [
-            'book_item_id' => BookItem::factory(),
             'loan_date' => fake()->dateTimeBetween('-3 months', '-15 days'),
             'returned_date' => fn (array $attributes) => fake()->dateTimeBetween($attributes['loan_date'], $attributes['due_date']),
         ]);

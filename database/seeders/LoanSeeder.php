@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\BookItemStatus;
 use App\Models\BookItem;
 use App\Models\Loan;
 use App\Models\User;
@@ -35,8 +34,6 @@ class LoanSeeder extends Seeder
                     'book_item_id' => $item->id,
                     'user_id' => $users->random()->id,
                 ]);
-
-            $item->update(['status' => BookItemStatus::OnLoan]);
         }
     }
 }
