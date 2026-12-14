@@ -85,3 +85,45 @@ test('users who already chose a password can not change it from this page', func
 
     expect(Hash::check('password', $user->refresh()->password))->toBeTrue();
 });
+
+test('users with a temporary password land on the password change page after login', function () {
+    $user = User::factory()->mustChangePassword()->create();
+
+    $this->followingRedirects()
+        ->post(route('login.store'), [
+            'user_card_id' => $user->user_card_id,
+            'password' => 'password',
+        ])
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('auth/change-password'));
+});
+
+test('users with a temporary password are sent to the password change page from other pages', function (string $routeName) {
+    $this->actingAs(User::factory()->mustChangePassword()->create())
+        ->get(route($routeName))
+        ->assertRedirect(route('password.change.edit'));
+})->with(['home', 'login', 'mypage', 'staff.dashboard']);
+
+test('staff members with a temporary password can not open staff pages', function () {
+    $this->actingAs(User::factory()->staff()->mustChangePassword()->create())
+        ->get(route('staff.dashboard'))
+        ->assertRedirect(route('password.change.edit'));
+});
+
+test('users with a temporary password can logout', function () {
+    $this->actingAs(User::factory()->mustChangePassword()->create())
+        ->post(route('logout'))
+        ->assertRedirect(route('home'));
+
+    $this->assertGuest();
+});
+
+test('users can open other pages after changing their temporary password', function () {
+    $this->actingAs(User::factory()->mustChangePassword()->create())
+        ->put(route('password.change.update'), [
+            'password' => 'my-new-pass1',
+            'password_confirmation' => 'my-new-pass1',
+        ]);
+
+    $this->get(route('mypage'))->assertOk();
+});
