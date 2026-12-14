@@ -33,7 +33,7 @@ class BooksController extends Controller
             ->when($validated['category_id'] ?? null, fn (Builder $query, string $categoryId) => $query->where('category_id', $categoryId))
             ->withCount([
                 'waitingReservations',
-                'items as available_count' => fn (Builder $query) => $query->available(),
+                'availableItems as available_count',
             ])
             ->paginate(20)
             ->withQueryString());
@@ -42,7 +42,7 @@ class BooksController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Book $book)
+    public function show(Book $book): BookResource
     {
         return new BookResource($book
             ->load(['category', 'items.currentFacility'])
