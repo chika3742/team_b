@@ -14,13 +14,14 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property int $book_id
  * @property int $receive_facility_id
+ * @property int|null $book_item_id
  * @property Carbon $reserved_at
  * @property Carbon|null $notified_at
  * @property Carbon|null $received_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['user_id', 'book_id', 'receive_facility_id', 'reserved_at', 'notified_at', 'received_at'])]
+#[Fillable(['user_id', 'book_id', 'receive_facility_id', 'book_item_id', 'reserved_at', 'notified_at', 'received_at'])]
 class Reservation extends Model
 {
     /** @use HasFactory<ReservationFactory> */
@@ -60,5 +61,13 @@ class Reservation extends Model
     public function receiveFacility(): BelongsTo
     {
         return $this->belongsTo(Facility::class, 'receive_facility_id');
+    }
+
+    /**
+     * @return BelongsTo<BookItem, $this>
+     */
+    public function bookItem(): BelongsTo
+    {
+        return $this->belongsTo(BookItem::class);
     }
 }

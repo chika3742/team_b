@@ -19,7 +19,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             FacilitySeeder::class,
             BookSeeder::class,
-            ReservationSeeder::class,
         ]);
 
         User::factory()->create([
@@ -34,5 +33,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test Staff',
             'email' => 'staff@example.com',
         ]);
+
+        $this->call(ReservationSeeder::class);
     }
 }

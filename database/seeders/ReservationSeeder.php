@@ -26,6 +26,8 @@ class ReservationSeeder extends Seeder
         }
 
         $reservedAt = now()->subDays(2);
+        $notifiedItem = $books[1]->items()->firstOrFail();
+        $receivedItem = $books[2]->items()->firstOrFail();
 
         Reservation::factory()->create([
             'user_id' => $user->id,
@@ -37,14 +39,16 @@ class ReservationSeeder extends Seeder
         Reservation::factory()->notified()->create([
             'user_id' => $user->id,
             'book_id' => $books[1]->id,
-            'receive_facility_id' => $facilities->count() > 1 ? $facilities[1]->id : $facilities[0]->id,
+            'receive_facility_id' => $notifiedItem->current_facility_id,
+            'book_item_id' => $notifiedItem->id,
             'reserved_at' => $reservedAt,
         ]);
 
         Reservation::factory()->received()->create([
             'user_id' => $user->id,
             'book_id' => $books[2]->id,
-            'receive_facility_id' => $facilities->count() > 2 ? $facilities[2]->id : $facilities[0]->id,
+            'receive_facility_id' => $receivedItem->current_facility_id,
+            'book_item_id' => $receivedItem->id,
             'reserved_at' => $reservedAt,
             'notified_at' => now()->subDay(),
             'received_at' => now(),

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users');
             $table->foreignId('book_id')->constrained('books');
             $table->foreignId('receive_facility_id')->constrained('facilities');
+            $table->foreignId('book_item_id')->nullable()->constrained('book_items');
             $table->dateTime('reserved_at');
             $table->dateTime('notified_at')->nullable();
             $table->dateTime('received_at')->nullable();
