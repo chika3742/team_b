@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PasswordChangeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +11,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('password/change', [PasswordChangeController::class, 'edit'])->name('password.change.edit');
+    Route::put('password/change', [PasswordChangeController::class, 'update'])->name('password.change.update');
+
     Route::inertia('mypage', 'mypage')->name('mypage');
 
     Route::middleware('can:staff')->prefix('staff')->name('staff.')->group(function () {
