@@ -26,11 +26,7 @@ class BooksController extends Controller
         ]);
 
         $books = new BookCollection(Book::query()
-            ->when($validated['q'] ?? null, fn (Builder $query, string $keyword) => $query->where(fn (Builder $query) => $query
-                ->whereLike('title', "%{$keyword}%")
-                ->orWhereLike('author', "%{$keyword}%")
-                ->orWhereLike('publisher', "%{$keyword}%")
-                ->orWhereLike('isbn', "%{$keyword}%")))
+            ->when($validated['q'] ?? null, fn (Builder $query, string $keyword) => $query->search($keyword))
             ->when($validated['material_type'] ?? null, fn (Builder $query, string $materialType) => $query->where('material_type', $materialType))
             ->when($validated['category_id'] ?? null, fn (Builder $query, string $categoryId) => $query->where('category_id', $categoryId))
             ->withCount([
