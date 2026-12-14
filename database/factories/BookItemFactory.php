@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Enums\BookItemStatus;
 use App\Models\Book;
 use App\Models\BookItem;
 use App\Models\Facility;
@@ -25,7 +24,6 @@ class BookItemFactory extends Factory
             'owner_facility_id' => Facility::factory(),
             'current_facility_id' => fn (array $attributes) => $attributes['owner_facility_id'],
             'item_no' => fake()->unique()->numerify('########'),
-            'status' => BookItemStatus::Available,
         ];
     }
 }

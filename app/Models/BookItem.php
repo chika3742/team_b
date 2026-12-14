@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\BookItemStatus;
 use Database\Factories\BookItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,25 +15,14 @@ use Illuminate\Support\Carbon;
  * @property int $owner_facility_id
  * @property int $current_facility_id
  * @property string $item_no
- * @property BookItemStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['book_id', 'owner_facility_id', 'current_facility_id', 'item_no', 'status'])]
+#[Fillable(['book_id', 'owner_facility_id', 'current_facility_id', 'item_no'])]
 class BookItem extends Model
 {
     /** @use HasFactory<BookItemFactory> */
     use HasFactory;
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'status' => BookItemStatus::class,
-        ];
-    }
 
     /**
      * @return BelongsTo<Book, $this>
