@@ -16,11 +16,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([
-            FacilitySeeder::class,
-            BookSeeder::class,
-            ReservationSeeder::class,
-        ]);
+        $this->call(FacilitySeeder::class);
 
         User::factory()->create([
             'user_card_id' => '1000001',
@@ -39,6 +35,11 @@ class DatabaseSeeder extends Seeder
             'user_card_id' => '9000001',
             'name' => 'Test Staff',
             'email' => 'staff@example.com',
+        ]);
+
+        $this->call([
+            BookSeeder::class,
+            ReservationSeeder::class,
         ]);
     }
 }
