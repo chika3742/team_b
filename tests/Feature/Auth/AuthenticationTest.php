@@ -18,7 +18,55 @@ test('users can authenticate with their user card id', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('mypage', absolute: false));
+});
+
+test('staff members are redirected to the staff dashboard after login', function () {
+    $staff = User::factory()->staff()->create();
+
+    $response = $this->post(route('login.store'), [
+        'user_card_id' => $staff->user_card_id,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('staff.dashboard', absolute: false));
+});
+
+test('users return to the page they tried to open before login', function () {
+    $staff = User::factory()->staff()->create();
+
+    $this->get(route('mypage'));
+
+    $response = $this->post(route('login.store'), [
+        'user_card_id' => $staff->user_card_id,
+        'password' => 'password',
+    ]);
+
+    $response->assertRedirect(route('mypage', absolute: false));
+});
+
+test('library users are not sent to a staff page requested before login', function () {
+    $user = User::factory()->create();
+
+    $this->get(route('staff.dashboard'));
+
+    $response = $this->post(route('login.store'), [
+        'user_card_id' => $user->user_card_id,
+        'password' => 'password',
+    ]);
+
+    $response->assertRedirect(route('mypage', absolute: false));
+});
+
+test('logged in users are redirected from the login page to the home page for their role', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('login'))
+        ->assertRedirect(route('mypage'));
+
+    $this->actingAs(User::factory()->staff()->create())
+        ->get(route('login'))
+        ->assertRedirect(route('staff.dashboard'));
 });
 
 test('users can not authenticate with invalid password', function () {
