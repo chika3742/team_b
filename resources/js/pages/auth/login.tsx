@@ -1,102 +1,91 @@
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
-import { request } from '@/routes/password';
 
 type Props = {
     status?: string;
-    canResetPassword: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+const labelClassName = 'ml-3 text-lg font-normal md:text-xl';
+
+const inputClassName =
+    'mt-0.75 h-12.5 rounded-lg border-library-subtle bg-white px-3 text-lg placeholder:text-[#cbcbcb] md:h-12.75 md:text-xl';
+
+export default function Login({ status }: Props) {
     return (
         <>
             <Head title="ログイン" />
 
-            <Form
-                {...store.form()}
-                resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
-            >
+            <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="user_card_id">
-                                    利用者カード ID
-                                </Label>
-                                <Input
-                                    id="user_card_id"
-                                    type="text"
-                                    name="user_card_id"
-                                    required
-                                    autoFocus
-                                    tabIndex={1}
-                                    autoComplete="username"
-                                    placeholder="1000001"
-                                />
-                                <InputError message={errors.user_card_id} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">パスワード</Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            Forgot your password?
-                                        </TextLink>
-                                    )}
-                                </div>
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="current-password"
-                                    placeholder="パスワード"
-                                />
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
-                                <Label htmlFor="remember">
-                                    ログインしたままにする
-                                </Label>
-                            </div>
-
-                            <Button
-                                type="submit"
-                                className="mt-4 w-full"
-                                tabIndex={4}
-                                disabled={processing}
-                                data-test="login-button"
+                        <div>
+                            <Label
+                                htmlFor="user_card_id"
+                                className={labelClassName}
                             >
-                                {processing && <Spinner />}
-                                ログイン
-                            </Button>
+                                利用者ID
+                            </Label>
+                            <Input
+                                id="user_card_id"
+                                type="text"
+                                name="user_card_id"
+                                required
+                                autoFocus
+                                autoComplete="username"
+                                placeholder="利用者ID"
+                                className={inputClassName}
+                            />
+                            <InputError
+                                message={errors.user_card_id}
+                                className="mt-2"
+                            />
                         </div>
+
+                        <div className="mt-10 md:mt-11.5">
+                            <Label
+                                htmlFor="password"
+                                className={labelClassName}
+                            >
+                                パスワード
+                            </Label>
+                            <Input
+                                id="password"
+                                type="password"
+                                name="password"
+                                required
+                                autoComplete="current-password"
+                                placeholder="パスワード"
+                                className={inputClassName}
+                            />
+                            <InputError
+                                message={errors.password}
+                                className="mt-2"
+                            />
+                        </div>
+
+                        <p className="mt-4 text-center text-sm text-balance md:mr-6.75 md:text-right md:text-base">
+                            パスワードを忘れた場合は、窓口でお問い合わせください
+                        </p>
+
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            data-test="login-button"
+                            className="bg-library-orange hover:bg-library-orange/90 mx-auto mt-12 flex h-9.5 w-46 items-center justify-center gap-2 rounded-sm text-base font-bold text-white disabled:opacity-60 md:mt-15 md:h-17.5 md:w-67.5 md:text-[28px]"
+                        >
+                            {processing && <Spinner />}
+                            ログイン
+                        </button>
                     </>
                 )}
             </Form>
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="mt-6 text-center text-base font-medium text-green-700">
                     {status}
                 </div>
             )}
@@ -106,5 +95,4 @@ export default function Login({ status, canResetPassword }: Props) {
 
 Login.layout = {
     title: 'ログイン',
-    description: '利用者カード ID とパスワードを入力してください',
 };
