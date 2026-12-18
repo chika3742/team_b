@@ -35,7 +35,7 @@ type Props = {
 export default function StaffLayout({ children }: Props) {
     return (
         <div className="bg-library-page text-library-ink min-h-svh md:flex">
-            <aside className="bg-library-sidebar border-library-line hidden w-68.75 shrink-0 border-r md:block">
+            <aside className="bg-library-sidebar border-library-line hidden w-69.25 shrink-0 border-r md:block">
                 <StaffSidebarContent />
             </aside>
 
@@ -50,7 +50,7 @@ export default function StaffLayout({ children }: Props) {
                     </SheetTrigger>
                     <SheetContent
                         side="left"
-                        className="bg-library-sidebar text-library-ink w-68.75 overflow-y-auto p-0"
+                        className="bg-library-sidebar text-library-ink w-69.25 overflow-y-auto p-0"
                     >
                         <SheetTitle className="sr-only">
                             職員メニュー
@@ -60,7 +60,7 @@ export default function StaffLayout({ children }: Props) {
                 </Sheet>
             </div>
 
-            <main className="min-w-0 flex-1 px-4 py-8 md:px-20.5 md:pt-17">
+            <main className="min-w-0 flex-1 px-4 py-8 md:pt-12.5 md:pr-17.25 md:pb-5.75 md:pl-18.75">
                 {children}
             </main>
         </div>

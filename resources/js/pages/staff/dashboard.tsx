@@ -1,13 +1,20 @@
 import { Head } from '@inertiajs/react';
+import { DeliveryList } from '@/components/delivery-list';
+import { OverdueLoanList } from '@/components/overdue-loan-list';
+import type { Deliveries, OverdueUser } from '@/types';
 
-export default function StaffDashboard() {
+type Props = {
+    overdue_users: OverdueUser[];
+    deliveries: Deliveries;
+};
+
+export default function StaffDashboard({ overdue_users, deliveries }: Props) {
     return (
         <>
             <Head title="職員トップ" />
 
-            <p className="text-library-ink-muted text-base">
-                返却期限間近の図書と、配送予定書籍をここに表示します(準備中)。
-            </p>
+            <OverdueLoanList users={overdue_users} />
+            <DeliveryList deliveries={deliveries} />
         </>
     );
 }
