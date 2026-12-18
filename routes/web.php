@@ -3,12 +3,7 @@
 use App\Http\Controllers\BooksController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\PasswordChangeController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', fn (Request $request) => to_route($request->user()->role->homeRouteName()))->name('dashboard');
-});
 
 Route::middleware('auth')->group(function () {
     Route::get('/', IndexController::class)->name('home');
