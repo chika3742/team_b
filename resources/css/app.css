@@ -13,6 +13,21 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
+    /* Figma の図書館予約システムの色 */
+    --color-library-orange: #f56a3c;
+    --color-library-sidebar: #ede4d9;
+    --color-library-page: #fff9f4;
+    --color-library-ink: #3e3e3e;
+    --color-library-ink-muted: #6a6865;
+    --color-library-line: #cfcac7;
+    --color-library-subtle: #868686;
+    --color-library-tab-off: #ceccca;
+    --color-library-panel: #e7e7e7;
+    --color-library-alert: #f94e4e;
+    --color-library-overdue: #ffc8b3;
+    --color-library-overdue-line: #fb7978;
+    --color-library-overdue-ink: #834747;
+
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);

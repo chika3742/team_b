@@ -8,6 +8,7 @@ export type User = {
     avatar?: string;
     role: UserRole;
     must_change_password: boolean;
+    home_facility_name: string | null;
     [key: string]: unknown;
 };
 
