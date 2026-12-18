@@ -38,6 +38,7 @@ class DatabaseSeeder extends Seeder
             'user_card_id' => '9000001',
             'name' => 'Test Staff',
             'email' => 'staff@example.com',
+            'home_facility_id' => Facility::query()->value('id'),
         ]);
 
         $this->call(ReservationSeeder::class);

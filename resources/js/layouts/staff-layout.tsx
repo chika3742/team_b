@@ -70,10 +70,7 @@ export default function StaffLayout({ children }: Props) {
 function StaffSidebarContent() {
     const { auth } = usePage().props;
     const { isCurrentUrl } = useCurrentUrl();
-    const facilityName =
-        typeof auth.user.home_facility_name === 'string'
-            ? auth.user.home_facility_name
-            : null;
+    const facilityName = auth.user.home_facility_name;
 
     return (
         <div className="flex flex-col items-center px-7.5 pt-10 pb-8">
