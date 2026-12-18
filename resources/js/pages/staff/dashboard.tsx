@@ -1,24 +1,13 @@
 import { Head } from '@inertiajs/react';
-import Heading from '@/components/heading';
-import { dashboard } from '@/routes/staff';
 
 export default function StaffDashboard() {
     return (
         <>
-            <Head title="職員ダッシュボード" />
+            <Head title="職員トップ" />
 
-            <div className="p-4">
-                <Heading title="職員ダッシュボード" description="準備中です" />
-            </div>
+            <p className="text-library-ink-muted text-base">
+                返却期限間近の図書と、配送予定書籍をここに表示します(準備中)。
+            </p>
         </>
     );
 }
-
-StaffDashboard.layout = {
-    breadcrumbs: [
-        {
-            title: '職員ダッシュボード',
-            href: dashboard(),
-        },
-    ],
-};
