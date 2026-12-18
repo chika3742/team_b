@@ -50,7 +50,7 @@ class BooksController extends Controller
     public function show(Request $request, Book $book): Response
     {
         $resource = new BookResource($book
-            ->load(['category', 'items.currentFacility'])
+            ->load(['category', 'items.currentFacility', 'items.activeLoan', 'items.activeReservation'])
             ->loadCount(['waitingReservations']));
 
         return Inertia::render('books/show', $resource->response($request)->getData(true));
