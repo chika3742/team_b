@@ -1,16 +1,55 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import type { OverdueUser } from '@/types';
+import type { OverdueLoan } from '@/types';
 
 type Props = {
-    users: OverdueUser[];
+    loans: OverdueLoan[];
 };
 
+/** 期限を過ぎた本を、利用者1人分にまとめたもの。loans は過ぎた日数の多い順 */
+type OverdueUser = {
+    user_card_id: string;
+    user_name: string;
+    loans: OverdueLoan[];
+};
+
+/**
+ * 本1冊ずつの一覧を、利用者ごとにまとめる。
+ * 利用者は、いちばん日数が過ぎた本の多い順に並べる。元の配列は書き換えない
+ */
+function groupByUser(loans: OverdueLoan[]): OverdueUser[] {
+    const users = new Map<string, OverdueUser>();
+
+    for (const loan of loans) {
+        const user = users.get(loan.user_card_id);
+
+        if (user) {
+            user.loans.push(loan);
+        } else {
+            users.set(loan.user_card_id, {
+                user_card_id: loan.user_card_id,
+                user_name: loan.user_name,
+                loans: [loan],
+            });
+        }
+    }
+
+    return [...users.values()]
+        .map((user) => ({
+            ...user,
+            loans: user.loans.toSorted(
+                (a, b) => b.days_overdue - a.days_overdue,
+            ),
+        }))
+        .toSorted((a, b) => b.loans[0].days_overdue - a.loans[0].days_overdue);
+}
+
 /** 職員トップの「返却期限間近」。利用者ごとに、期限を過ぎた本を開いて見られる */
-export function OverdueLoanList({ users }: Props) {
-    const [openUserId, setOpenUserId] = useState<number | null>(
-        users[0]?.user_id ?? null,
+export function OverdueLoanList({ loans }: Props) {
+    const users = groupByUser(loans);
+    const [openCardId, setOpenCardId] = useState<string | null>(
+        users[0]?.user_card_id ?? null,
     );
 
     return (
@@ -35,14 +74,14 @@ export function OverdueLoanList({ users }: Props) {
                     <ul className="mt-5.75 flex flex-col gap-8.25">
                         {users.map((user) => (
                             <OverdueUserRow
-                                key={user.user_id}
+                                key={user.user_card_id}
                                 user={user}
-                                isOpen={openUserId === user.user_id}
+                                isOpen={openCardId === user.user_card_id}
                                 onToggle={() =>
-                                    setOpenUserId(
-                                        openUserId === user.user_id
+                                    setOpenCardId(
+                                        openCardId === user.user_card_id
                                             ? null
-                                            : user.user_id,
+                                            : user.user_card_id,
                                     )
                                 }
                             />
@@ -65,7 +104,7 @@ function OverdueUserRow({
 }) {
     const [firstLoan, ...otherLoans] = user.loans;
     const canOpen = otherLoans.length > 0;
-    const panelId = `overdue-user-${user.user_id}`;
+    const panelId = `overdue-user-${user.user_card_id}`;
 
     const header = (
         <>

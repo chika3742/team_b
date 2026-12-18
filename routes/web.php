@@ -19,36 +19,16 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:staff')->prefix('staff')->name('staff.')->group(function () {
         // 仮ルート: 貸し出しの記録と運搬の情報ができたら、コントローラに置き換える(#58)
         Route::inertia('dashboard', 'staff/dashboard', [
-            'overdue_users' => [
-                [
-                    'user_id' => 1,
-                    'user_name' => '山田太郎',
-                    'user_card_id' => '1000101',
-                    'loans' => [
-                        ['loan_id' => 1, 'book_title' => '銀河鉄道の夜', 'days_overdue' => 5],
-                        ['loan_id' => 2, 'book_title' => '博士の愛した数式', 'days_overdue' => 3],
-                        ['loan_id' => 3, 'book_title' => '星の王子さま', 'days_overdue' => 3],
-                    ],
-                ],
-                [
-                    'user_id' => 2,
-                    'user_name' => '佐藤花子',
-                    'user_card_id' => '1000102',
-                    'loans' => [
-                        ['loan_id' => 4, 'book_title' => '吾輩は猫である', 'days_overdue' => 5],
-                        ['loan_id' => 5, 'book_title' => '羅生門', 'days_overdue' => 2],
-                    ],
-                ],
-                [
-                    'user_id' => 3,
-                    'user_name' => '鈴木一郎',
-                    'user_card_id' => '1000103',
-                    'loans' => [
-                        ['loan_id' => 6, 'book_title' => '走れメロス', 'days_overdue' => 5],
-                        ['loan_id' => 7, 'book_title' => 'こころ', 'days_overdue' => 1],
-                    ],
-                ],
+            'overdue_loans' => [
+                ['loan_id' => 1, 'book_title' => '銀河鉄道の夜', 'days_overdue' => 5, 'user_name' => '山田太郎', 'user_card_id' => '1000101'],
+                ['loan_id' => 2, 'book_title' => '博士の愛した数式', 'days_overdue' => 3, 'user_name' => '山田太郎', 'user_card_id' => '1000101'],
+                ['loan_id' => 3, 'book_title' => '星の王子さま', 'days_overdue' => 3, 'user_name' => '山田太郎', 'user_card_id' => '1000101'],
+                ['loan_id' => 4, 'book_title' => '吾輩は猫である', 'days_overdue' => 5, 'user_name' => '佐藤花子', 'user_card_id' => '1000102'],
+                ['loan_id' => 5, 'book_title' => '羅生門', 'days_overdue' => 2, 'user_name' => '佐藤花子', 'user_card_id' => '1000102'],
+                ['loan_id' => 6, 'book_title' => '走れメロス', 'days_overdue' => 5, 'user_name' => '鈴木一郎', 'user_card_id' => '1000103'],
+                ['loan_id' => 7, 'book_title' => 'こころ', 'days_overdue' => 1, 'user_name' => '鈴木一郎', 'user_card_id' => '1000103'],
             ],
+            // 配送予定書籍は API 設計書にない。どう作る予定だったかをチームに確かめるまで仮のデータ
             'deliveries' => [
                 'receive' => [
                     ['reservation_id' => 1, 'book' => ['title' => '銀河鉄道の夜', 'author' => '宮沢賢治', 'image_url' => null], 'facility_name' => '駅前分館'],
