@@ -28,6 +28,12 @@ class DatabaseSeeder extends Seeder
             'home_facility_id' => Facility::query()->value('id'),
         ]);
 
+        User::factory()->mustChangePassword()->create([
+            'user_card_id' => '1000002',
+            'name' => 'Test User (Temporary Password)',
+            'email' => 'temporary@example.com',
+        ]);
+
         User::factory()->staff()->create([
             'user_card_id' => '9000001',
             'name' => 'Test Staff',
