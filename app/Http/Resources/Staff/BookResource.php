@@ -29,7 +29,7 @@ class BookResource extends JsonResource
             'waiting_count' => $this->waiting_reservations_count,
             'status' => $this->available_items_count > 0 ? BookStatus::Available : BookStatus::OnLoan,
             'availability' => AvailabilityResource::collection(
-                $this->items->groupBy('current_facility_id')->values(),
+                $this->items->groupBy('current_facility_id')->sortKeys()->values(),
             ),
         ];
     }

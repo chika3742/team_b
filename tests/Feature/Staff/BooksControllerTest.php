@@ -31,9 +31,9 @@ test('図書ごとに在庫数、予約待ちの人数、貸出状況、館ご�
         'author' => '宮沢賢治',
         'image_url' => 'https://example.com/ginga.jpg',
     ]);
+    Reservation::factory()->notified()->for($book)->for($south, 'receiveFacility')->create();
     BookItem::factory()->for($book)->for($central, 'ownerFacility')->create();
     Loan::factory()->for(BookItem::factory()->for($book)->for($central, 'ownerFacility'))->create();
-    Reservation::factory()->notified()->for($book)->for($south, 'receiveFacility')->create();
     Reservation::factory()->count(2)->for($book)->create();
 
     $response = $this->actingAs($staff)->getJson(route('staff.books.index'));
