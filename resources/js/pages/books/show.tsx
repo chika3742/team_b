@@ -8,7 +8,7 @@ export default function BooksShow(props: Record<string, unknown>) {
             <Head title="図書詳細" />
 
             <div className="p-4">
-                <Heading title="図書詳細" description="準備中です" />
+                <Heading title="図書詳細" description="仮ページです" />
                 <pre className="overflow-auto text-xs">
                     {JSON.stringify(props, null, 2)}
                 </pre>

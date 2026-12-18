@@ -8,7 +8,7 @@ export default function BooksIndex(props: Record<string, unknown>) {
             <Head title="図書検索" />
 
             <div className="p-4">
-                <Heading title="図書検索" description="準備中です" />
+                <Heading title="図書検索" description="仮ページです" />
                 <pre className="overflow-auto text-xs">
                     {JSON.stringify(props, null, 2)}
                 </pre>
