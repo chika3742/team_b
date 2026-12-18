@@ -5,7 +5,7 @@ use App\Models\Book;
 use App\Models\BookItem;
 use App\Models\Loan;
 use App\Models\User;
-use Illuminate\Testing\Fluent\AssertableJson;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('未ログインユーザーはホームからログインページへリダイレクトされる', function () {
     $response = $this->get(route('home'));
@@ -14,7 +14,7 @@ test('未ログインユーザーはホームからログインページへリ�
 });
 
 test('ホームにユーザーの貸出中の資料が書誌情報付きで表示される', function () {
-    $user = User::factory()->create(['name' => '山田太郎']);
+    $user = User::factory()->create();
     $book = Book::factory()->create([
         'title' => '吾輩は猫である',
         'image_url' => 'https://example.com/cover.jpg',
@@ -30,12 +30,12 @@ test('ホームにユーザーの貸出中の資料が書誌情報付きで表�
 
     $response = $this->actingAs($user)->get(route('home'));
 
-    $response->assertJson(fn (AssertableJson $json) => $json
-        ->where('username', '山田太郎')
-        ->has('on_loan', 1, fn (AssertableJson $json) => $json
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('home')
+        ->has('on_loan', 1, fn (Assert $page) => $page
             ->where('id', $loan->id)
             ->where('due_date', '2026-12-14T10:00:00.000000Z')
-            ->has('book', fn (AssertableJson $json) => $json
+            ->has('book', fn (Assert $page) => $page
                 ->where('id', $book->id)
                 ->where('title', '吾輩は猫である')
                 ->where('image_url', 'https://example.com/cover.jpg')
@@ -56,8 +56,10 @@ test('返却済みの貸出はホームの貸出中一覧に含まれない', fu
 
     $response = $this->actingAs($user)->get(route('home'));
 
-    $response->assertJsonCount(1, 'on_loan')
-        ->assertJsonPath('on_loan.0.id', $activeLoan->id);
+    $response->assertInertia(fn (Assert $page) => $page
+        ->has('on_loan', 1)
+        ->where('on_loan.0.id', $activeLoan->id)
+    );
 });
 
 test('他のユーザーの貸出はホームの貸出中一覧に含まれない', function () {
@@ -67,6 +69,8 @@ test('他のユーザーの貸出はホームの貸出中一覧に含まれな�
 
     $response = $this->actingAs($user)->get(route('home'));
 
-    $response->assertJsonCount(1, 'on_loan')
-        ->assertJsonPath('on_loan.0.id', $ownLoan->id);
+    $response->assertInertia(fn (Assert $page) => $page
+        ->has('on_loan', 1)
+        ->where('on_loan.0.id', $ownLoan->id)
+    );
 });

@@ -20,7 +20,7 @@ class ActiveLoanResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'book' => new BookResource($this->bookItem->book),
+            'book' => (new BookResource($this->bookItem->book))->resolve($request),
             'due_date' => $this->due_date,
         ];
     }
