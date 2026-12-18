@@ -9,13 +9,15 @@ use App\Models\Book;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class BooksController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): BookCollection
+    public function index(Request $request): Response
     {
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -23,7 +25,7 @@ class BooksController extends Controller
             'category_id' => ['nullable', 'integer'],
         ]);
 
-        return new BookCollection(Book::query()
+        $books = new BookCollection(Book::query()
             ->when($validated['q'] ?? null, fn (Builder $query, string $keyword) => $query->where(fn (Builder $query) => $query
                 ->whereLike('title', "%{$keyword}%")
                 ->orWhereLike('author', "%{$keyword}%")
@@ -38,15 +40,19 @@ class BooksController extends Controller
             ->orderBy('id')
             ->paginate(20)
             ->withQueryString());
+
+        return Inertia::render('books/index', $books->response($request)->getData(true));
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Book $book): BookResource
+    public function show(Request $request, Book $book): Response
     {
-        return new BookResource($book
+        $resource = new BookResource($book
             ->load(['category', 'items.currentFacility'])
             ->loadCount(['waitingReservations']));
+
+        return Inertia::render('books/show', $resource->response($request)->getData(true));
     }
 }

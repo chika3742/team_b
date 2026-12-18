@@ -12,6 +12,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class BookResource extends JsonResource
 {
     /**
+     * The key the book is wrapped in, in place of "data".
+     *
+     * @var string
+     */
+    public static $wrap = 'book';
+
+    /**
      * Transform the resource into an array.
      *
      * @return array<string, mixed>

@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Loan;
 use App\Models\Reservation;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('キーワードに部分一致する図書を返す', function (string $column, string $value, string $keyword) {
     $user = User::factory()->create();
@@ -18,10 +19,13 @@ test('キーワードに部分一致する図書を返す', function (string $co
         'isbn' => '9784003101018',
     ]);
 
-    $response = $this->actingAs($user)->getJson(route('books.index', ['q' => $keyword]));
+    $response = $this->actingAs($user)->get(route('books.index', ['q' => $keyword]));
 
-    $response->assertJsonCount(1, 'books')
-        ->assertJsonPath('books.0.id', $matchingBook->id);
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('books/index')
+        ->has('books', 1)
+        ->where('books.0.id', $matchingBook->id)
+    );
 })->with([
     '書名' => ['title', '銀河鉄道の夜', '鉄道'],
     '著者' => ['author', '宮沢賢治', '賢治'],
@@ -34,10 +38,13 @@ test('キーワードと資料種別の両方に一致する図書だけを返�
     $matchingBook = Book::factory()->create(['author' => '宮沢賢治', 'material_type' => MaterialType::Book]);
     Book::factory()->create(['author' => '宮沢賢治', 'material_type' => MaterialType::Dvd]);
 
-    $response = $this->actingAs($user)->getJson(route('books.index', ['q' => '宮沢', 'material_type' => 'book']));
+    $response = $this->actingAs($user)->get(route('books.index', ['q' => '宮沢', 'material_type' => 'book']));
 
-    $response->assertJsonCount(1, 'books')
-        ->assertJsonPath('books.0.id', $matchingBook->id);
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('books/index')
+        ->has('books', 1)
+        ->where('books.0.id', $matchingBook->id)
+    );
 });
 
 test('カテゴリを指定するとそのカテゴリの図書だけを返す', function () {
@@ -46,10 +53,13 @@ test('カテゴリを指定するとそのカテゴリの図書だけを返す',
     $matchingBook = Book::factory()->for($category)->create();
     Book::factory()->create();
 
-    $response = $this->actingAs($user)->getJson(route('books.index', ['category_id' => $category->id]));
+    $response = $this->actingAs($user)->get(route('books.index', ['category_id' => $category->id]));
 
-    $response->assertJsonCount(1, 'books')
-        ->assertJsonPath('books.0.id', $matchingBook->id);
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('books/index')
+        ->has('books', 1)
+        ->where('books.0.id', $matchingBook->id)
+    );
 });
 
 test('キーワードがなくても予約待ちの人数を返す', function () {
@@ -58,9 +68,9 @@ test('キーワードがなくても予約待ちの人数を返す', function ()
     Reservation::factory()->count(2)->for($book)->create();
     Reservation::factory()->notified()->for($book)->create();
 
-    $response = $this->actingAs($user)->getJson(route('books.index'));
+    $response = $this->actingAs($user)->get(route('books.index'));
 
-    $response->assertJsonPath('books.0.waiting_count', 2);
+    $response->assertInertia(fn (Assert $page) => $page->where('books.0.waiting_count', 2));
 });
 
 test('貸出中でも取り置き中でもない所蔵の数を返す', function () {
@@ -71,27 +81,29 @@ test('貸出中でも取り置き中でもない所蔵の数を返す', function
     Loan::factory()->for(BookItem::factory()->for($book))->create();
     Reservation::factory()->notified()->for($book)->create();
 
-    $response = $this->actingAs($user)->getJson(route('books.index'));
+    $response = $this->actingAs($user)->get(route('books.index'));
 
-    $response->assertJsonPath('books.0.available_count', 2);
+    $response->assertInertia(fn (Assert $page) => $page->where('books.0.available_count', 2));
 });
 
 test('該当する図書がないときも books キーで空の一覧を返す', function () {
     $user = User::factory()->create();
 
-    $response = $this->actingAs($user)->getJson(route('books.index'));
+    $response = $this->actingAs($user)->get(route('books.index'));
 
-    $response->assertJsonPath('books', [])
-        ->assertJsonMissingPath('data');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('books', [])
+        ->has('meta')
+        ->missing('data')
+    );
 });
 
-test('不正な絞り込み条件は 422 を返す', function (array $query, string $field, string $message) {
+test('不正な絞り込み条件はバリデーションエラーになる', function (array $query, string $field, string $message) {
     $user = User::factory()->create();
 
-    $response = $this->actingAs($user)->getJson(route('books.index', $query));
+    $response = $this->actingAs($user)->get(route('books.index', $query));
 
-    $response->assertUnprocessable()
-        ->assertJsonValidationErrors([$field => $message]);
+    $response->assertSessionHasErrors([$field => $message]);
 })->with([
     '存在しない資料種別' => [['material_type' => 'cd'], 'material_type', 'The selected material type is invalid.'],
     '数値でないカテゴリ' => [['category_id' => 'abc'], 'category_id', 'The category id field must be an integer.'],
