@@ -35,6 +35,7 @@ class BooksController extends Controller
                 'waitingReservations',
                 'availableItems as available_count',
             ])
+            ->orderBy('id')
             ->paginate(20)
             ->withQueryString());
     }

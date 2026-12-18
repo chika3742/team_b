@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::create('loans', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(BookItem::class);
-            $table->foreignIdFor(User::class);
+            $table->foreignIdFor(BookItem::class)->constrained();
+            $table->foreignIdFor(User::class)->constrained();
             $table->dateTime('loan_date');
             $table->dateTime('due_date');
             $table->dateTime('returned_date')->nullable();
