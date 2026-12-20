@@ -32,6 +32,9 @@ class HandleInertiaRequests extends Middleware
      * ログイン中のユーザーは、画面で使う項目と所属の館の名前だけを渡す。
      * 名前やメールアドレスを変えたときにすぐ反映されるよう、毎回作り直す(once props にしない)
      *
+     * auth.user の形: id、user_card_id、name、email(null 可)、role、must_change_password、
+     * home_facility_name(所属の館の名前。null 可)。ログアウト中は null
+     *
      * @see https://inertiajs.com/shared-data
      *
      * @return array<string, mixed>

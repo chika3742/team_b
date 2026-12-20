@@ -27,6 +27,10 @@
     --color-library-overdue: #ffc8b3;
     --color-library-overdue-line: #fb7978;
     --color-library-overdue-ink: #834747;
+    --color-library-strong: #000000;
+    --color-library-id: #606060;
+    --color-library-note: #8d8d8d;
+    --color-library-divider: #9e9e9e;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);

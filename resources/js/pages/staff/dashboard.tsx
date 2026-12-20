@@ -13,6 +13,9 @@ export default function StaffDashboard({ overdue_loans, deliveries }: Props) {
         <>
             <Head title="職員トップ" />
 
+            {/* Figma に見出しはないが、読み上げソフトのために一番上の見出しを置く */}
+            <h1 className="sr-only">職員トップ</h1>
+
             <OverdueLoanList loans={overdue_loans} />
             <DeliveryList deliveries={deliveries} />
         </>

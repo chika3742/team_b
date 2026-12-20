@@ -119,7 +119,7 @@ function OverdueUserRow({
                 >
                     {user.user_name}
                 </span>
-                <span className="w-27 shrink-0 text-base text-[#606060]">
+                <span className="text-library-id w-27 shrink-0 text-base">
                     ID:{user.user_card_id}
                 </span>
                 <span className={isExpanded ? 'text-xl font-bold' : 'text-sm'}>
@@ -136,7 +136,7 @@ function OverdueUserRow({
                     {firstLoan.days_overdue}日経過
                 </span>
                 {isExpanded && (
-                    <span className="ml-auto shrink-0 pl-4 text-sm text-[#8d8d8d]">
+                    <span className="text-library-note ml-auto shrink-0 pl-4 text-sm">
                         他に{otherLoans.length}冊超過しています
                     </span>
                 )}
@@ -180,14 +180,14 @@ function OverdueUserRow({
             {isExpanded && (
                 <ul
                     id={panelId}
-                    className="bg-library-panel flex flex-col gap-3.5 pt-3.75 pr-4 pb-7.5 pl-4 md:pr-6.25 md:pl-16 xl:pl-65"
+                    className="bg-library-panel flex flex-col gap-3.5 pt-3.75 pr-4 pb-7.5 pl-4 lg:pr-6.25 lg:pl-16 xl:pl-65"
                 >
                     {otherLoans.map((loan) => (
                         <li
                             key={loan.loan_id}
-                            className="flex min-h-15 items-center justify-between gap-4 bg-white px-4 md:pr-10 md:pl-11.5"
+                            className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 bg-white px-4 py-2 lg:pr-10 lg:pl-11.5"
                         >
-                            <span className="text-xl font-bold text-black">
+                            <span className="text-library-strong min-w-0 text-xl font-bold">
                                 {loan.book_title}
                             </span>
                             <span className="text-library-alert shrink-0 text-[22px] font-bold">

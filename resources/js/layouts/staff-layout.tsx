@@ -2,6 +2,7 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { LogOut, Menu } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Sheet,
     SheetContent,
@@ -32,15 +33,24 @@ type Props = {
     children: ReactNode;
 };
 
+/**
+ * 職員ページの枠。Figma の staff_home に合わせる。
+ * 寸法は Figma(幅 1440px)と同じ px。タブレットより狭い幅では、サイドバーを隠して「メニュー」から開く
+ */
 export default function StaffLayout({ children }: Props) {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+    // 枠はページを移動しても作り直されないので、移動したらスマホのメニューを閉じる
+    useEffect(() => router.on('navigate', () => setIsMenuOpen(false)), []);
+
     return (
-        <div className="bg-library-page text-library-ink min-h-svh md:flex">
-            <aside className="bg-library-sidebar border-library-line hidden w-69.25 shrink-0 border-r md:block">
+        <div className="bg-library-page text-library-ink min-h-svh lg:flex">
+            <aside className="bg-library-sidebar border-library-line hidden w-69.25 shrink-0 border-r lg:block">
                 <StaffSidebarContent />
             </aside>
 
-            <div className="bg-library-sidebar border-library-line flex items-center border-b px-4 py-2 md:hidden">
-                <Sheet>
+            <div className="bg-library-sidebar border-library-line flex items-center border-b px-4 py-2 lg:hidden">
+                <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
                     <SheetTrigger
                         className="flex cursor-pointer items-center gap-2 rounded-md p-2 text-base"
                         aria-label="メニューを開く"
@@ -60,7 +70,7 @@ export default function StaffLayout({ children }: Props) {
                 </Sheet>
             </div>
 
-            <main className="min-w-0 flex-1 px-4 py-8 md:pt-12.5 md:pr-17.25 md:pb-5.75 md:pl-18.75">
+            <main className="min-w-0 flex-1 px-4 py-8 md:px-8 lg:pt-12.5 lg:pr-17.25 lg:pb-5.75 lg:pl-18.75">
                 {children}
             </main>
         </div>
@@ -127,8 +137,9 @@ function StaffNavLink({
 
     if (item.href === null) {
         return (
-            <span className={className} aria-disabled="true">
+            <span className={className}>
                 {item.title}
+                <span className="sr-only">(準備中)</span>
             </span>
         );
     }
