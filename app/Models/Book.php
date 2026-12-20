@@ -55,4 +55,20 @@ class Book extends Model
     {
         return $this->hasMany(BookItem::class);
     }
+
+    /**
+     * @return HasMany<BookItem, $this>
+     */
+    public function availableItems(): HasMany
+    {
+        return $this->items()->available();
+    }
+
+    /**
+     * @return HasMany<Reservation, $this>
+     */
+    public function waitingReservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class)->whereNull('notified_at');
+    }
 }
