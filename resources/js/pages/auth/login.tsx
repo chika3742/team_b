@@ -1,8 +1,10 @@
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
 import { store } from '@/routes/login';
 
 type Props = {
@@ -52,14 +54,13 @@ export default function Login({ status }: Props) {
                             >
                                 パスワード
                             </Label>
-                            <Input
+                            <PasswordInput
                                 id="password"
-                                type="password"
                                 name="password"
                                 required
                                 autoComplete="current-password"
                                 placeholder="パスワード"
-                                className={inputClassName}
+                                className={cn(inputClassName, 'pr-12')}
                             />
                             <InputError
                                 message={errors.password}

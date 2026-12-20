@@ -22,7 +22,7 @@ export default function PasswordInput({
             <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 focus-visible:ring-[3px] focus-visible:outline-none"
+                className="text-library-ink-muted hover:text-library-ink focus-visible:ring-ring absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-r-md px-3 focus-visible:ring-[3px] focus-visible:outline-none"
                 aria-label={
                     showPassword ? 'パスワードを隠す' : 'パスワードを表示する'
                 }
