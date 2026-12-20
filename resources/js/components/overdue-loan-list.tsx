@@ -48,8 +48,9 @@ function groupByUser(loans: OverdueLoan[]): OverdueUser[] {
 /** 職員トップの「返却期限間近」。利用者ごとに、期限を過ぎた本を開いて見られる */
 export function OverdueLoanList({ loans }: Props) {
     const users = groupByUser(loans);
+    // 最初は、ほかにも期限を過ぎた本がある人のうち、先頭の人を開いておく(1冊だけの人は開けない)
     const [openCardId, setOpenCardId] = useState<string | null>(
-        users[0]?.user_card_id ?? null,
+        users.find((user) => user.loans.length > 1)?.user_card_id ?? null,
     );
 
     return (
@@ -104,42 +105,45 @@ function OverdueUserRow({
 }) {
     const [firstLoan, ...otherLoans] = user.loans;
     const canOpen = otherLoans.length > 0;
+    const isExpanded = canOpen && isOpen;
     const panelId = `overdue-user-${user.user_card_id}`;
 
     const header = (
         <>
-            <span
-                className={cn(
-                    'w-24.5 shrink-0',
-                    isOpen ? 'text-xl font-bold' : 'text-base',
-                )}
-            >
-                {user.user_name}
-            </span>
-            <span className="w-27 shrink-0 text-base text-[#606060]">
-                ID:{user.user_card_id}
-            </span>
-            <span className={isOpen ? 'text-xl font-bold' : 'text-sm'}>
-                {firstLoan.book_title}
-            </span>
-            <span
-                className={cn(
-                    'ml-8 shrink-0',
-                    isOpen
-                        ? 'text-library-alert text-[22px] font-bold'
-                        : 'text-sm',
-                )}
-            >
-                {firstLoan.days_overdue}日経過
-            </span>
-            {isOpen && (
-                <span className="mr-4.5 ml-auto shrink-0 text-sm text-[#8d8d8d]">
-                    他に{otherLoans.length}冊超過しています
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-y-1">
+                <span
+                    className={cn(
+                        'w-24.5 shrink-0',
+                        isExpanded ? 'text-xl font-bold' : 'text-base',
+                    )}
+                >
+                    {user.user_name}
                 </span>
-            )}
+                <span className="w-27 shrink-0 text-base text-[#606060]">
+                    ID:{user.user_card_id}
+                </span>
+                <span className={isExpanded ? 'text-xl font-bold' : 'text-sm'}>
+                    {firstLoan.book_title}
+                </span>
+                <span
+                    className={cn(
+                        'ml-8 shrink-0',
+                        isExpanded
+                            ? 'text-library-alert text-[22px] font-bold'
+                            : 'text-sm',
+                    )}
+                >
+                    {firstLoan.days_overdue}日経過
+                </span>
+                {isExpanded && (
+                    <span className="ml-auto shrink-0 pl-4 text-sm text-[#8d8d8d]">
+                        他に{otherLoans.length}冊超過しています
+                    </span>
+                )}
+            </span>
             {canOpen && (
-                <span className={cn('shrink-0', !isOpen && 'ml-auto')}>
-                    {isOpen ? (
+                <span className="ml-4.5 shrink-0">
+                    {isExpanded ? (
                         <ChevronUp className="size-6 stroke-1" />
                     ) : (
                         <ChevronDown className="size-6 stroke-1" />
@@ -150,22 +154,22 @@ function OverdueUserRow({
     );
 
     const headerClassName =
-        'flex min-h-14.75 w-full flex-wrap items-center gap-y-1 py-2 pr-6.75 pl-6.5 text-left';
+        'flex min-h-14.75 w-full items-center py-2 pr-6.75 pl-6.5 text-left';
 
     return (
         <li
             className={cn(
                 'overflow-hidden rounded-sm bg-white shadow-[0_2px_4px_rgba(0,0,0,0.2)]',
-                isOpen && 'border-library-alert -ml-1.25 border-l-5',
+                isExpanded && 'border-library-alert -ml-1.25 border-l-5',
             )}
         >
             {canOpen ? (
                 <button
                     type="button"
                     onClick={onToggle}
-                    aria-expanded={isOpen}
+                    aria-expanded={isExpanded}
                     aria-controls={panelId}
-                    className={headerClassName}
+                    className={cn(headerClassName, 'cursor-pointer')}
                 >
                     {header}
                 </button>
@@ -173,10 +177,10 @@ function OverdueUserRow({
                 <div className={headerClassName}>{header}</div>
             )}
 
-            {canOpen && isOpen && (
+            {isExpanded && (
                 <ul
                     id={panelId}
-                    className="bg-library-panel flex flex-col gap-3.5 pt-3.75 pr-4 pb-7.5 pl-4 md:pr-6.25 md:pl-65"
+                    className="bg-library-panel flex flex-col gap-3.5 pt-3.75 pr-4 pb-7.5 pl-4 md:pr-6.25 md:pl-16 xl:pl-65"
                 >
                     {otherLoans.map((loan) => (
                         <li

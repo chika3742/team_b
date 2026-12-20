@@ -41,7 +41,7 @@ export function DeliveryList({ deliveries }: Props) {
                             aria-controls="delivery-panel"
                             onClick={() => setCurrentTab(tab.key)}
                             className={cn(
-                                'h-10.75 w-36 rounded-t-md border border-b-0 text-base',
+                                'h-10.75 w-36 cursor-pointer rounded-t-md border border-b-0 text-base',
                                 isCurrent
                                     ? 'bg-library-orange border-library-orange text-white'
                                     : 'border-library-orange/70 text-library-tab-off bg-library-page',

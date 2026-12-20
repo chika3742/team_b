@@ -42,7 +42,7 @@ export default function StaffLayout({ children }: Props) {
             <div className="bg-library-sidebar border-library-line flex items-center border-b px-4 py-2 md:hidden">
                 <Sheet>
                     <SheetTrigger
-                        className="flex items-center gap-2 rounded-md p-2 text-base"
+                        className="flex cursor-pointer items-center gap-2 rounded-md p-2 text-base"
                         aria-label="メニューを開く"
                     >
                         <Menu className="size-6" />
@@ -102,7 +102,7 @@ function StaffSidebarContent() {
                 href={logout()}
                 as="button"
                 onClick={() => router.flushAll()}
-                className="text-library-ink-muted hover:bg-library-page/60 mt-10 flex w-full items-center gap-2 rounded-md px-2 py-2 text-lg"
+                className="text-library-ink-muted hover:bg-library-page/60 mt-10 flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-lg"
             >
                 <LogOut className="size-5" />
                 ログアウト

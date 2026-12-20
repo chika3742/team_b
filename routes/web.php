@@ -20,6 +20,7 @@ Route::middleware('auth')->group(function () {
         // 仮ルート: 貸し出しの記録と運搬の情報ができたら、コントローラに置き換える(#58)
         Route::inertia('dashboard', 'staff/dashboard', [
             'overdue_loans' => [
+                ['loan_id' => 8, 'book_title' => '坊っちゃん', 'days_overdue' => 7, 'user_name' => '田中次郎', 'user_card_id' => '1000104'],
                 ['loan_id' => 1, 'book_title' => '銀河鉄道の夜', 'days_overdue' => 5, 'user_name' => '山田太郎', 'user_card_id' => '1000101'],
                 ['loan_id' => 2, 'book_title' => '博士の愛した数式', 'days_overdue' => 3, 'user_name' => '山田太郎', 'user_card_id' => '1000101'],
                 ['loan_id' => 3, 'book_title' => '星の王子さま', 'days_overdue' => 3, 'user_name' => '山田太郎', 'user_card_id' => '1000101'],

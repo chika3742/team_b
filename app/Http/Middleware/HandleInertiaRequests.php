@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -30,12 +29,10 @@ class HandleInertiaRequests extends Middleware
     /**
      * Define the props that are shared by default.
      *
-     * ログイン中のユーザーは once props で渡す。ブラウザが値を覚え、
-     * 次のページ移動からはサーバーが作り直さない(館の名前の問い合わせも省ける)。
-     * 再読み込みやログインし直しで作り直される。ログアウト中は null を返し、
-     * 覚えた前の人の値を上書きする。
+     * ログイン中のユーザーは、画面で使う項目と所属の館の名前だけを渡す。
+     * 名前やメールアドレスを変えたときにすぐ反映されるよう、毎回作り直す(once props にしない)
      *
-     * @see https://inertiajs.com/docs/v3/data-props/once-props
+     * @see https://inertiajs.com/shared-data
      *
      * @return array<string, mixed>
      */
@@ -47,7 +44,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $user === null ? null : Inertia::once(fn (): array => [
+                'user' => $user === null ? null : [
                     ...$user->only([
                         'id',
                         'user_card_id',
@@ -57,7 +54,7 @@ class HandleInertiaRequests extends Middleware
                         'must_change_password',
                     ]),
                     'home_facility_name' => $user->homeFacility?->name,
-                ]),
+                ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
