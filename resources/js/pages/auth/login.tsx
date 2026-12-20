@@ -1,20 +1,23 @@
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import {
+    authErrorClassName,
+    authInputClassName,
+    authLabelClassName,
+    authSubmitClassName,
+    authToggleClassName,
+} from '@/layouts/auth/auth-form-styles';
 import { cn } from '@/lib/utils';
 import { store } from '@/routes/login';
 
 type Props = {
     status?: string;
 };
-
-const labelClassName = 'ml-3 text-lg font-normal md:text-xl';
-
-const inputClassName =
-    'mt-0.75 h-12.5 rounded-lg border-library-subtle bg-white px-3 text-lg placeholder:text-[#cbcbcb] md:h-12.75 md:text-xl';
 
 export default function Login({ status }: Props) {
     return (
@@ -27,7 +30,7 @@ export default function Login({ status }: Props) {
                         <div>
                             <Label
                                 htmlFor="user_card_id"
-                                className={labelClassName}
+                                className={authLabelClassName}
                             >
                                 利用者ID
                             </Label>
@@ -39,18 +42,27 @@ export default function Login({ status }: Props) {
                                 autoFocus
                                 autoComplete="username"
                                 placeholder="利用者ID"
-                                className={inputClassName}
+                                aria-invalid={
+                                    errors.user_card_id ? true : undefined
+                                }
+                                aria-describedby={
+                                    errors.user_card_id
+                                        ? 'user_card_id-error'
+                                        : undefined
+                                }
+                                className={authInputClassName}
                             />
                             <InputError
+                                id="user_card_id-error"
                                 message={errors.user_card_id}
-                                className="mt-2"
+                                className={authErrorClassName}
                             />
                         </div>
 
                         <div className="mt-10 md:mt-11.5">
                             <Label
                                 htmlFor="password"
-                                className={labelClassName}
+                                className={authLabelClassName}
                             >
                                 パスワード
                             </Label>
@@ -60,27 +72,40 @@ export default function Login({ status }: Props) {
                                 required
                                 autoComplete="current-password"
                                 placeholder="パスワード"
-                                className={cn(inputClassName, 'pr-12')}
+                                aria-invalid={
+                                    errors.password ? true : undefined
+                                }
+                                aria-describedby={
+                                    errors.password
+                                        ? 'password-error'
+                                        : undefined
+                                }
+                                className={authInputClassName}
+                                toggleClassName={authToggleClassName}
                             />
                             <InputError
+                                id="password-error"
                                 message={errors.password}
-                                className="mt-2"
+                                className={authErrorClassName}
                             />
                         </div>
 
-                        <p className="mt-4 text-center text-sm text-balance md:mr-6.75 md:text-right md:text-base">
+                        <p className="mt-4 text-center text-base text-balance md:mr-6.75 md:text-right">
                             パスワードを忘れた場合は、窓口でお問い合わせください
                         </p>
 
-                        <button
+                        <Button
                             type="submit"
                             disabled={processing}
                             data-test="login-button"
-                            className="bg-library-orange hover:bg-library-orange/90 mx-auto mt-12 flex h-9.5 w-46 items-center justify-center gap-2 rounded-sm text-base font-bold text-white disabled:opacity-60 md:mt-15 md:h-17.5 md:w-67.5 md:text-[28px]"
+                            className={cn(
+                                authSubmitClassName,
+                                'md:mt-15 md:w-67.5',
+                            )}
                         >
                             {processing && <Spinner />}
                             ログイン
-                        </button>
+                        </Button>
                     </>
                 )}
             </Form>

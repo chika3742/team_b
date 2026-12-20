@@ -2,19 +2,23 @@ import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import {
+    authErrorClassName,
+    authInputClassName,
+    authLabelClassName,
+    authSubmitClassName,
+    authToggleClassName,
+} from '@/layouts/auth/auth-form-styles';
+import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { update } from '@/routes/password/change';
 
 type Props = {
     passwordRules: string;
 };
-
-const labelClassName = 'ml-3 text-lg font-normal md:text-xl';
-
-const inputClassName =
-    'mt-0.75 h-12.5 rounded-lg border-library-subtle bg-white px-3 pr-12 text-lg placeholder:text-[#cbcbcb] md:h-12.75 md:text-xl';
 
 export default function ChangePassword({ passwordRules }: Props) {
     return (
@@ -30,7 +34,7 @@ export default function ChangePassword({ passwordRules }: Props) {
                         <div>
                             <Label
                                 htmlFor="password"
-                                className={labelClassName}
+                                className={authLabelClassName}
                             >
                                 新しいパスワード
                             </Label>
@@ -41,26 +45,35 @@ export default function ChangePassword({ passwordRules }: Props) {
                                 autoFocus
                                 autoComplete="new-password"
                                 placeholder="パスワード"
-                                aria-describedby="password-hint"
+                                aria-invalid={
+                                    errors.password ? true : undefined
+                                }
+                                aria-describedby={
+                                    errors.password
+                                        ? 'password-hint password-error'
+                                        : 'password-hint'
+                                }
                                 passwordrules={passwordRules}
-                                className={inputClassName}
+                                className={authInputClassName}
+                                toggleClassName={authToggleClassName}
                             />
                             <p
                                 id="password-hint"
-                                className="mt-1 ml-3 text-sm md:text-base"
+                                className="mt-1 ml-3 text-base"
                             >
                                 8文字以上
                             </p>
                             <InputError
+                                id="password-error"
                                 message={errors.password}
-                                className="mt-2"
+                                className={authErrorClassName}
                             />
                         </div>
 
                         <div className="mt-3 md:mt-4.5">
                             <Label
                                 htmlFor="password_confirmation"
-                                className={labelClassName}
+                                className={authLabelClassName}
                             >
                                 新しいパスワード（再入力）
                             </Label>
@@ -71,19 +84,23 @@ export default function ChangePassword({ passwordRules }: Props) {
                                 autoComplete="new-password"
                                 placeholder="パスワード"
                                 passwordrules={passwordRules}
-                                className={inputClassName}
+                                className={authInputClassName}
+                                toggleClassName={authToggleClassName}
                             />
                         </div>
 
-                        <button
+                        <Button
                             type="submit"
                             disabled={processing}
                             data-test="change-password-button"
-                            className="bg-library-orange hover:bg-library-orange/90 mx-auto mt-12 flex h-9.5 w-46 items-center justify-center gap-2 rounded-sm text-base font-bold text-white disabled:opacity-60 md:mt-19.5 md:h-17.5 md:w-55.25 md:text-[28px]"
+                            className={cn(
+                                authSubmitClassName,
+                                'md:mt-19.5 md:w-55.25',
+                            )}
                         >
                             {processing && <Spinner />}
                             登録
-                        </button>
+                        </Button>
                     </>
                 )}
             </Form>
