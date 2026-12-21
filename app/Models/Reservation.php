@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\ReservationStatus;
 use Database\Factories\ReservationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -69,5 +72,32 @@ class Reservation extends Model
     public function bookItem(): BelongsTo
     {
         return $this->belongsTo(BookItem::class);
+    }
+
+    /**
+     * Get the status, which is derived from the notified and received dates.
+     */
+    public function status(): ReservationStatus
+    {
+        return match (true) {
+            $this->received_at !== null => ReservationStatus::Received,
+            $this->notified_at !== null => ReservationStatus::Available,
+            default => ReservationStatus::Waiting,
+        };
+    }
+
+    /**
+     * Scope the query to reservations with the given status.
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    #[Scope]
+    protected function ofStatus(Builder $query, ReservationStatus $status): void
+    {
+        match ($status) {
+            ReservationStatus::Waiting => $query->whereNull('notified_at')->whereNull('received_at'),
+            ReservationStatus::Available => $query->whereNotNull('notified_at')->whereNull('received_at'),
+            ReservationStatus::Received => $query->whereNotNull('received_at'),
+        };
     }
 }

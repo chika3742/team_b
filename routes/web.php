@@ -3,6 +3,7 @@
 use App\Http\Controllers\BooksController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\PasswordChangeController;
+use App\Http\Controllers\Staff\ReservationsController as StaffReservationsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -17,6 +18,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('can:staff')->prefix('staff')->name('staff.')->group(function () {
         Route::inertia('dashboard', 'staff/dashboard')->name('dashboard');
+        Route::get('reservations', [StaffReservationsController::class, 'index'])->name('reservations.index');
     });
 });
 
