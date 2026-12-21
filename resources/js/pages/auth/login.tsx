@@ -15,11 +15,7 @@ import {
 import { cn } from '@/lib/utils';
 import { store } from '@/routes/login';
 
-type Props = {
-    status?: string;
-};
-
-export default function Login({ status }: Props) {
+export default function Login() {
     return (
         <>
             <Head title="ログイン" />
@@ -109,12 +105,6 @@ export default function Login({ status }: Props) {
                     </>
                 )}
             </Form>
-
-            {status && (
-                <div className="mt-6 text-center text-base font-medium text-green-700">
-                    {status}
-                </div>
-            )}
         </>
     );
 }

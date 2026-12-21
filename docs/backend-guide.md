@@ -476,7 +476,7 @@ composer types:check
 
 ### ルートを書く
 
-ルートは `routes/web.php` に書きます（アカウント設定まわりだけ `routes/settings.php`）。
+ルートは `routes/web.php` に書きます。
 
 ```php
 use App\Http\Controllers\BookController;

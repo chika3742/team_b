@@ -96,9 +96,21 @@ test('users can logout', function () {
 
     $response = $this->actingAs($user)->post(route('logout'));
 
-    $response->assertRedirect(route('home'));
+    $response->assertRedirect(route('login'));
 
     $this->assertGuest();
+});
+
+test('staff members return to the staff dashboard when they log in again after logout', function () {
+    $staff = User::factory()->staff()->create();
+
+    $this->actingAs($staff)->followingRedirects()->post(route('logout'));
+    $response = $this->post(route('login.store'), [
+        'user_card_id' => $staff->user_card_id,
+        'password' => 'password',
+    ]);
+
+    $response->assertRedirect(route('staff.dashboard'));
 });
 
 test('users are rate limited', function () {
