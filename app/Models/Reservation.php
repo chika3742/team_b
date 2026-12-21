@@ -46,19 +46,21 @@ class Reservation extends Model
     }
 
     /**
+     * Get the place in the waiting line, or 0 once a copy has been set aside for the user.
+     *
      * @return Attribute<int, never>
      */
     protected function position(): Attribute
     {
         return Attribute::make(
             get: function (): int {
-                if ($this->received_at !== null) {
+                if ($this->notified_at !== null) {
                     return 0;
                 }
 
                 $position = Reservation::query()
                     ->where('book_id', $this->book_id)
-                    ->whereNull('received_at')
+                    ->whereNull('notified_at')
                     ->where(function ($query): void {
                         $query
                             ->where('reserved_at', '<', $this->reserved_at)

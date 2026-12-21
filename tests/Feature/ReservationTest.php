@@ -203,21 +203,22 @@ test('reservation position updates when an earlier reservation is deleted', func
     expect($second->fresh()->position)->toBe(1);
 });
 
-test('book waiting count counts only unreceived reservations', function () {
+test('reservation position does not count reservations that have already been notified', function () {
     $book = Book::factory()->create();
     $facility = Facility::factory()->create();
-
-    Reservation::factory()->count(2)->create([
+    $notified = Reservation::factory()->notified()->create([
         'book_id' => $book->id,
         'receive_facility_id' => $facility->id,
+        'reserved_at' => '2026-12-21 10:00:00',
     ]);
-    Reservation::factory()->received()->create([
+    $waiting = Reservation::factory()->create([
         'book_id' => $book->id,
         'receive_facility_id' => $facility->id,
+        'reserved_at' => '2026-12-21 11:00:00',
     ]);
 
-    expect($book->fresh()->waiting_count)->toBe(2);
-    expect(Book::query()->withWaitingCount()->findOrFail($book->id)->waiting_count)->toBe(2);
+    expect($notified->position)->toBe(0);
+    expect($waiting->position)->toBe(1);
 });
 
 test('reservation status is derived from notification and receipt timestamps', function () {
