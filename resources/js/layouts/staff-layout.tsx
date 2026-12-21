@@ -2,7 +2,7 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { LogOut, Menu } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
     Sheet,
     SheetContent,
@@ -41,9 +41,6 @@ type Props = {
 export default function StaffLayout({ children }: Props) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-    // 枠はページを移動しても作り直されないので、移動したらスマホのメニューを閉じる
-    useEffect(() => router.on('navigate', () => setIsMenuOpen(false)), []);
-
     return (
         <div className="bg-library-page text-library-ink min-h-svh lg:flex">
             <aside className="bg-library-sidebar border-library-line hidden w-69.25 shrink-0 border-r lg:block">
@@ -66,7 +63,10 @@ export default function StaffLayout({ children }: Props) {
                         <SheetTitle className="sr-only">
                             職員メニュー
                         </SheetTitle>
-                        <StaffSidebarContent />
+                        {/* 枠はページを移動しても作り直されないので、リンクを押したら自分で閉じる */}
+                        <StaffSidebarContent
+                            onNavigate={() => setIsMenuOpen(false)}
+                        />
                     </SheetContent>
                 </Sheet>
             </div>
@@ -78,7 +78,7 @@ export default function StaffLayout({ children }: Props) {
     );
 }
 
-function StaffSidebarContent() {
+function StaffSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     const { auth } = usePage().props;
     const { isCurrentUrl } = useCurrentUrl();
     const facilityName = auth.user.home_facility_name;
@@ -103,6 +103,7 @@ function StaffSidebarContent() {
                                     item.href !== null &&
                                     isCurrentUrl(item.href)
                                 }
+                                onNavigate={onNavigate}
                             />
                         </li>
                     ))}
@@ -125,9 +126,11 @@ function StaffSidebarContent() {
 function StaffNavLink({
     item,
     isCurrent,
+    onNavigate,
 }: {
     item: StaffNavItem;
     isCurrent: boolean;
+    onNavigate?: () => void;
 }) {
     const className = cn(
         'block w-full rounded-md px-2 py-1.75 text-lg',
@@ -149,6 +152,7 @@ function StaffNavLink({
         <Link
             href={item.href}
             prefetch
+            onClick={onNavigate}
             aria-current={isCurrent ? 'page' : undefined}
             className={cn(className, !isCurrent && 'hover:bg-library-page/60')}
         >
