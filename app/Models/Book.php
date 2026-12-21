@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\MaterialType;
 use Database\Factories\BookFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string $author
  * @property string $publisher
  * @property string|null $isbn
+ * @property int $waiting_count
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -27,6 +30,8 @@ use Illuminate\Support\Carbon;
     'author', 'publisher', 'isbn'])]
 class Book extends Model
 {
+    protected $appends = ['waiting_count'];
+
     /** @use HasFactory<BookFactory> */
     use HasFactory;
 
@@ -38,6 +43,33 @@ class Book extends Model
         return [
             'material_type' => MaterialType::class,
         ];
+    }
+
+    /**
+     * @return Attribute<int, never>
+     */
+    protected function waitingCount(): Attribute
+    {
+        return Attribute::make(
+            get: function (): int {
+                $loadedCount = $this->getAttributes()['waiting_count'] ?? null;
+
+                return $loadedCount !== null
+                    ? (int) $loadedCount
+                    : $this->reservations()->whereNull('received_at')->count();
+            },
+        );
+    }
+
+    /**
+     * @param  Builder<Book>  $query
+     * @return Builder<Book>
+     */
+    public function scopeWithWaitingCount(Builder $query): Builder
+    {
+        return $query->withCount([
+            'reservations as waiting_count' => fn (Builder $reservationQuery) => $reservationQuery->whereNull('received_at'),
+        ]);
     }
 
     /**
@@ -70,5 +102,13 @@ class Book extends Model
     public function waitingReservations(): HasMany
     {
         return $this->hasMany(Reservation::class)->whereNull('notified_at');
+    }
+
+    /**
+     * @return HasMany<Reservation, $this>
+     */
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
     }
 }

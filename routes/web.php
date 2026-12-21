@@ -3,6 +3,7 @@
 use App\Http\Controllers\BooksController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\PasswordChangeController;
+use App\Http\Controllers\ReservationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -14,6 +15,8 @@ Route::middleware('auth')->group(function () {
     Route::put('password/change', [PasswordChangeController::class, 'update'])->name('password.change.update');
 
     Route::inertia('mypage', 'mypage')->name('mypage');
+
+    Route::post('reservations', [ReservationController::class, 'store'])->name('reservations.store');
 
     Route::middleware('can:staff')->prefix('staff')->name('staff.')->group(function () {
         // 仮ルート: 貸し出しの記録と運搬の情報ができたら、コントローラに置き換える(#58)
@@ -40,6 +43,7 @@ Route::middleware('auth')->group(function () {
                 ],
             ],
         ])->name('dashboard');
+        Route::post('reservations', [ReservationController::class, 'storeForStaff'])->name('reservations.store');
     });
 });
 
