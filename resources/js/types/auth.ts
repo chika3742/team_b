@@ -9,7 +9,6 @@ export type User = {
     role: UserRole;
     must_change_password: boolean;
     home_facility_name: string | null;
-    [key: string]: unknown;
 };
 
 export type Auth = {

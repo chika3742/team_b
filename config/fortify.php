@@ -1,7 +1,5 @@
 <?php
 
-use Laravel\Fortify\Features;
-
 return [
 
     /*
@@ -75,6 +73,11 @@ return [
 
     'home' => '/',
 
+    // ログアウトのあとに / を経由すると、次のログインの移動先が / になってしまう
+    'redirects' => [
+        'logout' => '/login',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain
@@ -142,9 +145,7 @@ return [
     |
     */
 
-    'features' => [
-        Features::resetPasswords(),
-        Features::emailVerification(),
-    ],
+    // 自己登録、メールでのパスワード再設定、メールアドレスの確認は使わない
+    'features' => [],
 
 ];

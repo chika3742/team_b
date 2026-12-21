@@ -30,7 +30,6 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'phone' => fake()->numerify('090########'),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'must_change_password' => false,
             'role' => UserRole::User,
@@ -55,16 +54,6 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'must_change_password' => true,
-        ]);
-    }
-
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
         ]);
     }
 }

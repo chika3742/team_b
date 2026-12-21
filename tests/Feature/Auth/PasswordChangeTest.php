@@ -113,7 +113,7 @@ test('staff members with a temporary password can not open staff pages', functio
 test('users with a temporary password can logout', function () {
     $this->actingAs(User::factory()->mustChangePassword()->create())
         ->post(route('logout'))
-        ->assertRedirect(route('home'));
+        ->assertRedirect(route('login'));
 
     $this->assertGuest();
 });
