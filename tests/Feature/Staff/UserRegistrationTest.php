@@ -136,9 +136,9 @@ test('invalid input is rejected', function (array $overrides, string $field, str
 
     $this->assertDatabaseCount('users', 2);
 })->with([
-    'registered card ID' => [['user_card_id' => '1000001'], 'user_card_id', 'この利用者IDは登録済みです'],
-    'empty card ID' => [['user_card_id' => ''], 'user_card_id', '利用者IDを入力してください'],
-    'card ID with letters' => [['user_card_id' => '10000a2'], 'user_card_id', '利用者IDは数字で入力してください'],
+    'registered card ID' => [['user_card_id' => '1000001'], 'user_card_id', 'この図書館カードの番号は登録済みです'],
+    'empty card ID' => [['user_card_id' => ''], 'user_card_id', '図書館カードの番号を入力してください'],
+    'card ID with letters' => [['user_card_id' => '10000a2'], 'user_card_id', '図書館カードの番号は数字で入力してください'],
     'card ID with 21 digits' => [['user_card_id' => str_repeat('1', 21)], 'user_card_id', '20文字以内で入力してください'],
     'empty name' => [['name' => ''], 'name', '名前を入力してください'],
     'empty phone' => [['phone' => ''], 'phone', '電話番号を入力してください'],

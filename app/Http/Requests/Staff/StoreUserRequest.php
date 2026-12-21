@@ -55,9 +55,9 @@ class StoreUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_card_id.required' => '利用者IDを入力してください',
-            'user_card_id.regex' => '利用者IDは数字で入力してください',
-            'user_card_id.unique' => 'この利用者IDは登録済みです',
+            'user_card_id.required' => '図書館カードの番号を入力してください',
+            'user_card_id.regex' => '図書館カードの番号は数字で入力してください',
+            'user_card_id.unique' => 'この図書館カードの番号は登録済みです',
             'name.required' => '名前を入力してください',
             'phone.required' => '電話番号を入力してください',
             'phone.regex' => '電話番号はハイフンを入れて入力してください（例：090-1234-5678）',

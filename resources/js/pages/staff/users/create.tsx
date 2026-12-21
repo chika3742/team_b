@@ -83,8 +83,7 @@ export default function CreateUser({ facilities, registered }: Props) {
             >
                 <Field
                     id="user_card_id"
-                    label="利用者ID"
-                    hint="図書館カードの番号"
+                    label="図書館カードの番号"
                     error={errors.user_card_id}
                     isRequired
                 >
@@ -99,7 +98,7 @@ export default function CreateUser({ facilities, registered }: Props) {
                             setData('user_card_id', event.target.value)
                         }
                         aria-invalid={errors.user_card_id ? true : undefined}
-                        aria-describedby="user_card_id-hint user_card_id-error"
+                        aria-describedby="user_card_id-error"
                         className={cn(inputClassName, 'max-w-125')}
                     />
                 </Field>
