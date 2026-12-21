@@ -3,6 +3,7 @@
 use App\Http\Controllers\BooksController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\PasswordChangeController;
+use App\Http\Controllers\Staff\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -40,6 +41,9 @@ Route::middleware('auth')->group(function () {
                 ],
             ],
         ])->name('dashboard');
+
+        Route::get('users/create', [UserController::class, 'create'])->name('users.create');
+        Route::post('users', [UserController::class, 'store'])->name('users.store');
     });
 });
 
