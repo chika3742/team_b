@@ -58,10 +58,10 @@ Blade は `resources/views/app.blade.php` の1枚だけで、画面はすべて 
 
 ### routes/
 
-| ファイル       | 役割                                                       |
-| -------------- | ---------------------------------------------------------- |
-| `web.php`      | Web のルート                                               |
-| `console.php`  | クロージャで定義する Artisan コマンド                      |
+| ファイル      | 役割                                  |
+| ------------- | ------------------------------------- |
+| `web.php`     | Web のルート                          |
+| `console.php` | クロージャで定義する Artisan コマンド |
 
 ログイン・登録・パスワードリセットのルートはここにはありません。Fortify がパッケージ側で登録します。
 
@@ -104,17 +104,17 @@ Laravel の設定ファイルです。`.env` で変えられるものは `.env` 
 
 ### resources/js/
 
-| パス                              | 役割                                                                                                                            |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| パス                              | 役割                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `app.tsx`                         | エントリポイント。ページ名からレイアウトを振り分ける（`auth/*` は AuthLayout、`staff/*` は StaffLayout など） |
-| `pages/`                          | Inertia のページ。`Inertia::render('staff/dashboard')` が `pages/staff/dashboard.tsx` に対応                                  |
-| `components/`                     | 再利用するコンポーネント                                                                                                        |
-| `components/ui/`                  | shadcn/ui が生成したプリミティブ。lint とフォーマットの対象外                                                                   |
-| `layouts/`                        | レイアウト                                                                                                                      |
-| `hooks/`                          | カスタムフック                                                                                                                  |
-| `lib/utils.ts`                    | `cn()`（クラス名の結合）                                                                                                        |
-| `types/`                          | 共有の型定義                                                                                                                    |
-| `actions/` `routes/` `wayfinder/` | **自動生成。編集しないでください**                                                                                              |
+| `pages/`                          | Inertia のページ。`Inertia::render('staff/dashboard')` が `pages/staff/dashboard.tsx` に対応                  |
+| `components/`                     | 再利用するコンポーネント                                                                                      |
+| `components/ui/`                  | shadcn/ui が生成したプリミティブ。lint とフォーマットの対象外                                                 |
+| `layouts/`                        | レイアウト                                                                                                    |
+| `hooks/`                          | カスタムフック                                                                                                |
+| `lib/utils.ts`                    | `cn()`（クラス名の結合）                                                                                      |
+| `types/`                          | 共有の型定義                                                                                                  |
+| `actions/` `routes/` `wayfinder/` | **自動生成。編集しないでください**                                                                            |
 
 `@/` は `resources/js/` のエイリアスです（`tsconfig.json` で定義）。
 
