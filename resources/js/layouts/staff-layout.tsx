@@ -13,6 +13,7 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { dashboard } from '@/routes/staff';
+import { create as createUser } from '@/routes/staff/users';
 
 type StaffNavItem = {
     title: string;
@@ -23,7 +24,7 @@ type StaffNavItem = {
 const navItems: StaffNavItem[] = [
     { title: 'トップ', href: dashboard() },
     { title: '蔵書検索・予約', href: null },
-    { title: '利用者新規登録', href: null },
+    { title: '利用者新規登録', href: createUser() },
     { title: '蔵書追加', href: null },
     { title: '予約図書一覧', href: null },
     { title: '図書配送', href: null },

@@ -32,6 +32,9 @@
     --color-library-id: #606060;
     --color-library-note: #8d8d8d;
     --color-library-divider: #9e9e9e;
+    --color-library-required: #e84040;
+    --color-library-success: #85d007;
+    --color-library-success-shade: #5dab06;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);

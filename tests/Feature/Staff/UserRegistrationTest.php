@@ -15,15 +15,12 @@ function registrationInput(array $overrides = []): array
     return [
         'user_card_id' => '1000002',
         'name' => '山田花子',
-        'phone' => '09012345678',
+        'phone' => '090-1234-5678',
         'email' => 'hanako@example.com',
         'home_facility_id' => Facility::factory()->create(['name' => '中央館'])->id,
         ...$overrides,
     ];
 }
-
-// 画面のファイルは #56 の段階2で作る。できたら、この設定と component() の false を外す
-beforeEach(fn () => $this->withoutVite());
 
 test('guests can not register users', function () {
     $this->get(route('staff.users.create'))->assertRedirect(route('login'));
@@ -47,7 +44,7 @@ test('the registration page lists the facilities', function () {
     $this->actingAs(User::factory()->staff()->create())
         ->get(route('staff.users.create'))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('staff/users/create', false)
+            ->component('staff/users/create')
             ->where('facilities', [['id' => $facility->id, 'name' => '中央館']])
             ->missing('registered')
         );
@@ -59,7 +56,7 @@ test('staff can register a user with a temporary password', function () {
     $response = $this->actingAs(User::factory()->staff()->create())
         ->post(route('staff.users.store'), $input)
         ->assertInertia(fn (Assert $page) => $page
-            ->component('staff/users/create', false)
+            ->component('staff/users/create')
             ->where('registered.user_card_id', '1000002')
             ->where('registered.home_facility_name', '中央館')
             ->has('registered.temporary_password')
@@ -70,7 +67,7 @@ test('staff can register a user with a temporary password', function () {
 
     expect($user)
         ->name->toBe('山田花子')
-        ->phone->toBe('09012345678')
+        ->phone->toBe('090-1234-5678')
         ->email->toBe('hanako@example.com')
         ->home_facility_id->toBe($input['home_facility_id'])
         ->role->toBe(UserRole::User)
@@ -100,6 +97,26 @@ test('a user can be registered without an email address', function () {
     expect(User::query()->where('user_card_id', '1000002')->sole()->email)->toBeNull();
 });
 
+test('a user can be registered without a home facility', function () {
+    $this->actingAs(User::factory()->staff()->create())
+        ->post(route('staff.users.store'), registrationInput(['home_facility_id' => '']))
+        ->assertInertia(fn (Assert $page) => $page->where('registered.home_facility_name', null));
+
+    expect(User::query()->where('user_card_id', '1000002')->sole()->home_facility_id)->toBeNull();
+});
+
+test('spaces in the name become a single half-width space', function (string $name) {
+    $this->actingAs(User::factory()->staff()->create())
+        ->post(route('staff.users.store'), registrationInput(['name' => $name]))
+        ->assertOk();
+
+    expect(User::query()->where('user_card_id', '1000002')->sole()->name)->toBe('山田 花子');
+})->with([
+    'half-width space' => ['山田 花子'],
+    'full-width space' => ['山田　花子'],
+    'repeated spaces' => ['　山田 　 花子 '],
+]);
+
 test('the role can not be set from the form', function () {
     $this->actingAs(User::factory()->staff()->create())
         ->post(route('staff.users.store'), registrationInput(['role' => 'staff', 'must_change_password' => false]))
@@ -125,9 +142,9 @@ test('invalid input is rejected', function (array $overrides, string $field, str
     'card ID with 21 digits' => [['user_card_id' => str_repeat('1', 21)], 'user_card_id', '20文字以内で入力してください'],
     'empty name' => [['name' => ''], 'name', '名前を入力してください'],
     'empty phone' => [['phone' => ''], 'phone', '電話番号を入力してください'],
-    'phone with letters' => [['phone' => '090-abcd'], 'phone', '電話番号は数字とハイフンで入力してください'],
+    'phone with letters' => [['phone' => '090-abcd'], 'phone', '電話番号はハイフンを入れて入力してください（例：090-1234-5678）'],
+    'phone without hyphens' => [['phone' => '09012345678'], 'phone', '電話番号はハイフンを入れて入力してください（例：090-1234-5678）'],
     'malformed email' => [['email' => 'hanako'], 'email', 'メールアドレスの形で入力してください'],
     'registered email' => [['email' => 'taro@example.com'], 'email', 'このメールアドレスは登録済みです'],
-    'empty facility' => [['home_facility_id' => ''], 'home_facility_id', '登録館を選んでください'],
-    'unknown facility' => [['home_facility_id' => 999999], 'home_facility_id', '登録館を選んでください'],
+    'unknown facility' => [['home_facility_id' => 999999], 'home_facility_id', 'よく使う館を選んでください'],
 ]);
