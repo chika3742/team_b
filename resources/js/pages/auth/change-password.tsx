@@ -5,6 +5,14 @@ import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import {
+    authErrorClassName,
+    authInputClassName,
+    authLabelClassName,
+    authSubmitClassName,
+    authToggleClassName,
+} from '@/layouts/auth/auth-form-styles';
+import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { update } from '@/routes/password/change';
 
@@ -20,58 +28,89 @@ export default function ChangePassword({ passwordRules }: Props) {
             <Form
                 {...update.form()}
                 resetOnError={['password', 'password_confirmation']}
-                className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">新しいパスワード</Label>
+                        <div>
+                            <Label
+                                htmlFor="password"
+                                className={authLabelClassName}
+                            >
+                                新しいパスワード
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
                                 required
                                 autoFocus
                                 autoComplete="new-password"
-                                aria-describedby="password-hint"
+                                placeholder="パスワード"
+                                aria-invalid={
+                                    errors.password ? true : undefined
+                                }
+                                aria-describedby={
+                                    errors.password
+                                        ? 'password-hint password-error'
+                                        : 'password-hint'
+                                }
                                 passwordrules={passwordRules}
+                                className={authInputClassName}
+                                toggleClassName={authToggleClassName}
                             />
                             <p
                                 id="password-hint"
-                                className="text-muted-foreground text-sm"
+                                className="mt-1 ml-3 text-base"
                             >
                                 8文字以上
                             </p>
-                            <InputError message={errors.password} />
+                            <InputError
+                                id="password-error"
+                                message={errors.password}
+                                className={authErrorClassName}
+                            />
                         </div>
 
-                        <div className="grid gap-2">
-                            <Label htmlFor="password_confirmation">
-                                新しいパスワード(確認のためもう一度)
+                        <div className="mt-3 md:mt-4.5">
+                            <Label
+                                htmlFor="password_confirmation"
+                                className={authLabelClassName}
+                            >
+                                新しいパスワード（再入力）
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 required
                                 autoComplete="new-password"
+                                placeholder="パスワード"
                                 passwordrules={passwordRules}
+                                className={authInputClassName}
+                                toggleClassName={authToggleClassName}
                             />
                         </div>
 
                         <Button
                             type="submit"
-                            className="w-full"
                             disabled={processing}
                             data-test="change-password-button"
+                            className={cn(
+                                authSubmitClassName,
+                                'md:mt-19.5 md:w-55.25',
+                            )}
                         >
                             {processing && <Spinner />}
-                            パスワードを変更する
+                            登録
                         </Button>
                     </>
                 )}
             </Form>
 
-            <div className="mt-6 text-center">
-                <TextLink href={logout()} as="button" className="text-sm">
+            <div className="mt-8 text-center">
+                <TextLink
+                    href={logout()}
+                    as="button"
+                    className="text-library-ink text-base"
+                >
                     ログアウト
                 </TextLink>
             </div>
@@ -81,6 +120,5 @@ export default function ChangePassword({ passwordRules }: Props) {
 
 ChangePassword.layout = {
     title: 'パスワードの変更',
-    description:
-        '仮パスワードでログインしています。自分だけのパスワードに変更してください',
+    description: '初回ログインのため、パスワードを設定してください。',
 };
