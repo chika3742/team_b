@@ -67,4 +67,13 @@ class User extends Authenticatable
         return $this->hasMany(Loan::class)
             ->whereNull('returned_date');
     }
+
+    /**
+     * @return HasMany<Reservation, $this>
+     */
+    public function activeReservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class)
+            ->whereNull('received_at');
+    }
 }
