@@ -6,7 +6,9 @@ use App\Actions\GenerateTemporaryPassword;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreUserRequest;
+use App\Http\Resources\Staff\UserDetailResource;
 use App\Http\Resources\Staff\UserListResource;
+use App\Http\Resources\Staff\UserReservationResource;
 use App\Models\Facility;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,6 +41,24 @@ class UserController extends Controller
         return Inertia::render('staff/users/index', [
             'users' => UserListResource::collection($users),
             'keyword' => $validated['keyword'] ?? '',
+        ]);
+    }
+
+    /**
+     * Show a library user.
+     */
+    public function show(Request $request, User $user): Response
+    {
+        abort_if($user->role === UserRole::Staff, 404);
+
+        $reservations = $user->activeReservations()
+            ->with(['book', 'receiveFacility'])
+            ->orderBy('reserved_at')
+            ->get();
+
+        return Inertia::render('staff/users/show', [
+            'user' => (new UserDetailResource($user))->resolve($request),
+            'reservations' => UserReservationResource::collection($reservations)->resolve($request),
         ]);
     }
 
