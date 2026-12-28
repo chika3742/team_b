@@ -28,7 +28,7 @@ class UserFactory extends Factory
         return [
             'user_card_id' => fake()->unique()->numerify('#######'),
             'name' => fake()->name(),
-            'phone' => fake()->numerify('090########'),
+            'phone' => fake()->numerify('090-####-####'),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
