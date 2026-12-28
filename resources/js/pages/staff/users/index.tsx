@@ -4,7 +4,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { index } from '@/routes/staff/users';
+import { index, show } from '@/routes/staff/users';
 
 /** 一覧の1行。UserListResource の形に合わせる */
 type UserRow = {
@@ -137,7 +137,12 @@ function UserList({ users }: { users: UserRow[] }) {
                         <span className="text-library-ink-muted text-base md:hidden">
                             名前
                         </span>
-                        <span className="font-bold">{user.name}</span>
+                        <Link
+                            href={show(user.id)}
+                            className="font-bold underline underline-offset-4"
+                        >
+                            {user.name}
+                        </Link>
                         <span className="text-library-ink-muted text-base md:hidden">
                             電話番号
                         </span>
