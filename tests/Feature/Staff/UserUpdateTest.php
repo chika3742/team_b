@@ -57,10 +57,10 @@ test('staff accounts can not be edited', function () {
 test('guests and library users can not update a user', function () {
     $user = User::factory()->create(['name' => '山田 太郎']);
 
-    $this->put(route('staff.users.update', $user), validUserUpdate())
+    $this->patch(route('staff.users.update', $user), validUserUpdate())
         ->assertRedirect(route('login'));
     $this->actingAs(User::factory()->create())
-        ->put(route('staff.users.update', $user), validUserUpdate())
+        ->patch(route('staff.users.update', $user), validUserUpdate())
         ->assertForbidden();
 
     expect($user->refresh()->name)->toBe('山田 太郎');
@@ -71,7 +71,7 @@ test('staff can update a user', function () {
     $user = User::factory()->create();
 
     $this->actingAs(User::factory()->staff()->create())
-        ->put(route('staff.users.update', $user), validUserUpdate([
+        ->patch(route('staff.users.update', $user), validUserUpdate([
             'name' => '山田　花子',
             'home_facility_id' => $facility->id,
         ]))
@@ -91,7 +91,7 @@ test('the email and the home facility can be cleared', function () {
     ]);
 
     $this->actingAs(User::factory()->staff()->create())
-        ->put(route('staff.users.update', $user), validUserUpdate(['email' => '', 'home_facility_id' => '']))
+        ->patch(route('staff.users.update', $user), validUserUpdate(['email' => '', 'home_facility_id' => '']))
         ->assertSessionHasNoErrors();
 
     expect($user->refresh())
@@ -103,7 +103,7 @@ test('a user is not updated without a name', function () {
     $user = User::factory()->create(['name' => '山田 太郎']);
 
     $this->actingAs(User::factory()->staff()->create())
-        ->put(route('staff.users.update', $user), validUserUpdate(['name' => '']))
+        ->patch(route('staff.users.update', $user), validUserUpdate(['name' => '']))
         ->assertSessionHasErrors(['name' => '名前を入力してください']);
 
     expect($user->refresh()->name)->toBe('山田 太郎');
@@ -113,7 +113,7 @@ test('a user can keep their own email', function () {
     $user = User::factory()->create(['email' => 'taro@example.com']);
 
     $this->actingAs(User::factory()->staff()->create())
-        ->put(route('staff.users.update', $user), validUserUpdate(['email' => 'taro@example.com']))
+        ->patch(route('staff.users.update', $user), validUserUpdate(['email' => 'taro@example.com']))
         ->assertSessionHasNoErrors();
 
     expect($user->refresh())
@@ -126,7 +126,7 @@ test('a user can not take the email of another user', function () {
     $user = User::factory()->create(['email' => 'taro@example.com']);
 
     $this->actingAs(User::factory()->staff()->create())
-        ->put(route('staff.users.update', $user), validUserUpdate(['email' => 'other@example.com']))
+        ->patch(route('staff.users.update', $user), validUserUpdate(['email' => 'other@example.com']))
         ->assertSessionHasErrors(['email' => 'このメールアドレスは登録済みです']);
 
     expect($user->refresh()->email)->toBe('taro@example.com');
@@ -136,7 +136,7 @@ test('the card id and the role can not be changed', function () {
     $user = User::factory()->create(['user_card_id' => '1000101']);
 
     $this->actingAs(User::factory()->staff()->create())
-        ->put(route('staff.users.update', $user), validUserUpdate([
+        ->patch(route('staff.users.update', $user), validUserUpdate([
             'user_card_id' => '9999999',
             'role' => 'staff',
         ]))
@@ -152,7 +152,7 @@ test('staff accounts can not be updated', function () {
     $staff = User::factory()->staff()->create(['name' => '佐藤 一郎']);
 
     $this->actingAs(User::factory()->staff()->create())
-        ->put(route('staff.users.update', $staff), validUserUpdate())
+        ->patch(route('staff.users.update', $staff), validUserUpdate())
         ->assertNotFound();
 
     expect($staff->refresh()->name)->toBe('佐藤 一郎');
