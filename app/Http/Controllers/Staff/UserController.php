@@ -6,6 +6,7 @@ use App\Actions\GenerateTemporaryPassword;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreUserRequest;
+use App\Http\Requests\Staff\UpdateUserRequest;
 use App\Http\Resources\Staff\UserDetailResource;
 use App\Http\Resources\Staff\UserListResource;
 use App\Http\Resources\Staff\UserReservationResource;
@@ -13,6 +14,7 @@ use App\Models\Facility;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -63,6 +65,19 @@ class UserController extends Controller
     }
 
     /**
+     * show the page for editing a library user.
+     */
+    public function edit(User $user): Response
+    {
+        abort_if($user->role === UserRole::Staff, 404);
+
+        return Inertia::render('staff/users/edit', [
+            'user' => $user->only(['id', 'user_card_id', 'name', 'phone', 'email', 'home_facility_id']),
+            'facilities' => $this->facilityOptions(),
+        ]);
+    }
+
+    /**
      * Show the page for registering a library user.
      */
     public function create(): Response
@@ -96,6 +111,20 @@ class UserController extends Controller
                 'temporary_password' => $temporaryPassword,
             ],
         ]);
+    }
+
+    /**
+     * Update a library user.
+     */
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
+    {
+        abort_if($user->role === UserRole::Staff, 404);
+
+        $user->update($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => '保存しました']);
+
+        return to_route('staff.users.show', $user);
     }
 
     /**
