@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { index } from '@/routes/staff/users';
+import { edit, index } from '@/routes/staff/users';
 
 /** UserDetailResource の形に合わせる */
 type UserDetail = {
@@ -49,9 +49,17 @@ export default function UserShow({ user, reservations }: Props) {
                     利用者一覧へ戻る
                 </Link>
 
-                <h1 className="mt-3 text-2xl leading-9 font-bold break-words">
-                    {user.name}
-                </h1>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+                    <h1 className="min-w-0 text-2xl leading-9 font-bold break-words">
+                        {user.name}
+                    </h1>
+                    <Link
+                        href={edit(user.id)}
+                        className="border-library-subtle rounded-lg border bg-white px-6 py-2.5 text-lg"
+                    >
+                        編集
+                    </Link>
+                </div>
 
                 {user.must_change_password && (
                     <p className="border-library-overdue-line bg-library-overdue mt-5 rounded-lg border px-4 py-3 text-lg">
