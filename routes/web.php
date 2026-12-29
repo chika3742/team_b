@@ -3,6 +3,7 @@
 use App\Http\Controllers\BooksController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\PasswordChangeController;
+use App\Http\Controllers\Staff\TemporaryPasswordController;
 use App\Http\Controllers\Staff\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,6 +49,9 @@ Route::middleware('auth')->group(function () {
         Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
         Route::post('users', [UserController::class, 'store'])->name('users.store');
         Route::patch('users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::post('users/{user}/temporary-password', [TemporaryPasswordController::class, 'store'])
+            ->middleware('throttle:6,1')
+            ->name('users.temporary-password.store');
     });
 });
 
