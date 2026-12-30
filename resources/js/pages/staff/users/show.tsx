@@ -1,7 +1,13 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { edit, index } from '@/routes/staff/users';
+import { useState } from 'react';
+import {
+    TemporaryPasswordCompleteDialog,
+    TemporaryPasswordConfirmDialog,
+} from '@/components/temporary-password-dialogs';
+import { Button } from '@/components/ui/button';
+import { edit, index, show } from '@/routes/staff/users';
 
 /** UserDetailResource の形に合わせる */
 type UserDetail = {
@@ -26,6 +32,8 @@ type Props = {
     user: UserDetail;
     /** まだ受け取っていない予約。予約の古い順 */
     reservations: UserReservation[];
+    /** 仮パスワードを発行した直後だけ届く */
+    temporary_password?: string;
 };
 
 /** サーバーとブラウザで日付がずれないように、日本時間に決めて表示する */
@@ -35,7 +43,18 @@ const dateFormatter = new Intl.DateTimeFormat('ja-JP', {
 });
 
 /** 利用者詳細。見た目は利用者一覧と利用者新規登録にそろえる */
-export default function UserShow({ user, reservations }: Props) {
+export default function UserShow({
+    user,
+    reservations,
+    temporary_password: temporaryPassword,
+}: Props) {
+    const [isConfirming, setIsConfirming] = useState(false);
+
+    /** 「戻る」で仮パスワードがまた見えないよう、履歴ごと置き換える */
+    function finishIssuing() {
+        router.visit(show(user.id), { replace: true });
+    }
+
     return (
         <>
             <Head title={`${user.name}さんの詳細`} />
@@ -53,12 +72,21 @@ export default function UserShow({ user, reservations }: Props) {
                     <h1 className="min-w-0 text-2xl leading-9 font-bold break-words">
                         {user.name}
                     </h1>
-                    <Link
-                        href={edit(user.id)}
-                        className="border-library-subtle rounded-lg border bg-white px-6 py-2.5 text-lg"
-                    >
-                        編集
-                    </Link>
+                    <div className="flex flex-wrap gap-3">
+                        <Link
+                            href={edit(user.id)}
+                            className="border-library-subtle flex h-12.5 items-center rounded-lg border bg-white px-6 text-lg"
+                        >
+                            編集
+                        </Link>
+                        <Button
+                            type="button"
+                            onClick={() => setIsConfirming(true)}
+                            className="border-library-subtle text-library-ink hover:bg-library-page h-12.5 rounded-lg border bg-white px-6 text-lg font-normal shadow-none"
+                        >
+                            パスワードを再設定
+                        </Button>
+                    </div>
                 </div>
 
                 {user.must_change_password && (
@@ -110,6 +138,20 @@ export default function UserShow({ user, reservations }: Props) {
                     )}
                 </section>
             </div>
+
+            {isConfirming && (
+                <TemporaryPasswordConfirmDialog
+                    user={user}
+                    onClose={() => setIsConfirming(false)}
+                />
+            )}
+            {temporaryPassword && (
+                <TemporaryPasswordCompleteDialog
+                    user={user}
+                    temporaryPassword={temporaryPassword}
+                    onComplete={finishIssuing}
+                />
+            )}
         </>
     );
 }

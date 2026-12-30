@@ -124,14 +124,15 @@ export function UserRegistrationCompleteDialog({
     );
 }
 
-const contentClassName =
+export const contentClassName =
     'text-library-ink block max-h-[calc(100svh-2rem)] overflow-y-auto rounded-[20px] border-0 bg-white px-5 pt-12 pb-10 sm:max-w-[calc(100%-2rem)] lg:max-w-256';
 
-const titleClassName = 'text-center text-2xl leading-9 font-bold';
+export const titleClassName = 'text-center text-2xl leading-9 font-bold';
 
-const listClassName = 'mx-auto mt-10 flex w-full max-w-120 flex-col gap-6';
+export const listClassName =
+    'mx-auto mt-10 flex w-full max-w-120 flex-col gap-6';
 
-const primaryButtonClassName =
+export const primaryButtonClassName =
     'bg-library-orange hover:bg-library-orange/90 h-13 w-full max-w-80 rounded-[5px] text-lg font-bold text-white shadow-none';
 
 function UserDetailRows({ user }: { user: UserDetails }) {
@@ -148,7 +149,7 @@ function UserDetailRows({ user }: { user: UserDetails }) {
     );
 }
 
-function DetailRow({
+export function DetailRow({
     label,
     children,
 }: {
@@ -167,7 +168,7 @@ function DetailRow({
 }
 
 /** 書き写しやすいよう4文字ずつ離す。コピーしたときに空白が入らないよう、余白で離す */
-function TemporaryPassword({ value }: { value: string }) {
+export function TemporaryPassword({ value }: { value: string }) {
     return (
         <span className="font-mono text-3xl font-bold">
             <span className="mr-4">{value.slice(0, 4)}</span>
@@ -176,7 +177,7 @@ function TemporaryPassword({ value }: { value: string }) {
     );
 }
 
-function SuccessMark() {
+export function SuccessMark() {
     return (
         <svg
             viewBox="0 0 120 120"
