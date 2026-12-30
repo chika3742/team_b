@@ -12,7 +12,7 @@ class LoginResponse implements LoginResponseContract
      * Redirect the user to the home page for their role after login.
      *
      * The page requested before login takes priority, unless it is the top page
-     * or a staff page that the user is not allowed to open.
+     * for a staff member, or a staff page that the user is not allowed to open.
      *
      * @param  Request  $request
      */
@@ -22,10 +22,10 @@ class LoginResponse implements LoginResponseContract
 
         $intendedUrl = (string) redirect()->getIntendedUrl();
 
-        $isTopPage = trim((string) parse_url($intendedUrl, PHP_URL_PATH), '/') === '';
+        $isTopPageForStaff = $user->can('staff') && trim((string) parse_url($intendedUrl, PHP_URL_PATH), '/') === '';
         $isForbiddenStaffPage = $user->cannot('staff') && str_starts_with($intendedUrl, url('staff').'/');
 
-        if ($isTopPage || $isForbiddenStaffPage) {
+        if ($isTopPageForStaff || $isForbiddenStaffPage) {
             $request->session()->forget('url.intended');
         }
 

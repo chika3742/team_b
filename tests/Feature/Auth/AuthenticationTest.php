@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -47,8 +46,21 @@ test('users return to the page they tried to open before login', function () {
     $response->assertRedirect(route('mypage', absolute: false));
 });
 
-test('users who opened the top page before login are sent to the home page for their role', function (UserRole $role) {
-    $user = User::factory()->create(['role' => $role]);
+test('staff members who opened the top page before login are sent to the staff dashboard', function () {
+    $staff = User::factory()->staff()->create();
+
+    $this->get(route('home'))->assertRedirect(route('login'));
+
+    $response = $this->post(route('login.store'), [
+        'user_card_id' => $staff->user_card_id,
+        'password' => 'password',
+    ]);
+
+    $response->assertRedirect(route('staff.dashboard', absolute: false));
+});
+
+test('library users return to the top page they opened before login', function () {
+    $user = User::factory()->create();
 
     $this->get(route('home'))->assertRedirect(route('login'));
 
@@ -57,11 +69,8 @@ test('users who opened the top page before login are sent to the home page for t
         'password' => 'password',
     ]);
 
-    $response->assertRedirect(route($role->homeRouteName(), absolute: false));
-})->with([
-    'staff' => UserRole::Staff,
-    'library user' => UserRole::User,
-]);
+    $response->assertRedirect(route('home', absolute: false));
+});
 
 test('library users are not sent to a staff page requested before login', function () {
     $user = User::factory()->create();
