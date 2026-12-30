@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -45,6 +46,22 @@ test('users return to the page they tried to open before login', function () {
 
     $response->assertRedirect(route('mypage', absolute: false));
 });
+
+test('users who opened the top page before login are sent to the home page for their role', function (UserRole $role) {
+    $user = User::factory()->create(['role' => $role]);
+
+    $this->get(route('home'))->assertRedirect(route('login'));
+
+    $response = $this->post(route('login.store'), [
+        'user_card_id' => $user->user_card_id,
+        'password' => 'password',
+    ]);
+
+    $response->assertRedirect(route($role->homeRouteName(), absolute: false));
+})->with([
+    'staff' => UserRole::Staff,
+    'library user' => UserRole::User,
+]);
 
 test('library users are not sent to a staff page requested before login', function () {
     $user = User::factory()->create();
